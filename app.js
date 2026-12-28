@@ -12,8 +12,7 @@
 
   var figures = {
     hero: document.getElementById("fig-hero"),
-    chip: document.getElementById("fig-chip"),
-    panel: document.getElementById("fig-panel")
+    chip: document.getElementById("fig-chip")
   };
   var walkTimer = 0;
   var lookTimer = 0;
@@ -49,11 +48,35 @@
   var SECTIONS = ["decisions", "strategy", "safety", "pricing"];
   var currentSection = "decisions";
 
-  function onScroll() {
-    if (nav) nav.classList.toggle("is-stuck", window.scrollY > 8);
+  var bgLayers = Array.prototype.slice.call(document.querySelectorAll("[data-speed]")).map(function (el) {
+    return { el: el, speed: parseFloat(el.getAttribute("data-speed")) || 0 };
+  });
+  var parallaxOn = bgLayers.length > 0 && !reduceMotion.matches;
+  var frame = 0;
+
+  function paint() {
+    frame = 0;
+    var y = window.scrollY || window.pageYOffset || 0;
+    if (nav) nav.classList.toggle("is-stuck", y > 8);
+    if (!parallaxOn) return;
+    for (var i = 0; i < bgLayers.length; i++) {
+      bgLayers[i].el.style.transform = "translate3d(0," + (-y * bgLayers[i].speed).toFixed(2) + "px,0)";
+    }
   }
+
+  function onScroll() {
+    if (frame) return;
+    frame = window.requestAnimationFrame(paint);
+  }
+
   window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
+  window.addEventListener("resize", onScroll, { passive: true });
+  reduceMotion.addEventListener("change", function () {
+    parallaxOn = bgLayers.length > 0 && !reduceMotion.matches;
+    if (!parallaxOn) bgLayers.forEach(function (l) { l.el.style.transform = ""; });
+    onScroll();
+  });
+  paint();
 
   function markCurrent(id) {
     currentSection = id;
@@ -319,7 +342,7 @@
 
     active = item;
     scout.classList.add("is-typing");
-    figState("panel", "is-talking", true);
+    figState("chip", "is-talking", true);
 
     var index = 0;
     var step = function () {
@@ -330,7 +353,7 @@
       active = null;
       scout.classList.remove("is-typing");
       settle(item);
-      if (!queue.length) figState("panel", "is-talking", false);
+      if (!queue.length) figState("chip", "is-talking", false);
       pump();
     };
     step();
@@ -352,7 +375,7 @@
         settle({ body: newLine(entry.text, entry.variant).body, text: entry.text, cursor: null, timer: 0 });
       }
     }
-    figState("panel", "is-talking", false);
+    figState("chip", "is-talking", false);
   }
 
   function say(text, variant) { queue.push({ text: text, variant: variant || null }); pump(); }
@@ -378,8 +401,8 @@
     spotlitEl = target;
     target.classList.add("is-spotlit");
     var box = target.getBoundingClientRect();
-    figLook("panel", box.left + box.width / 2 < window.innerWidth / 2 ? "left" : "right");
-    figWalk("panel");
+    figLook("chip", box.left + box.width / 2 < window.innerWidth / 2 ? "left" : "right");
+    figWalk("chip");
     target.scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth", block: "center" });
     spotlightTimer = setTimeout(clearSpotlight, 4800);
   }
@@ -460,19 +483,22 @@
 
   var heroVisible = true;
 
+  var badge = document.getElementById("scout-badge");
+
   function showToggle(on) {
-    toggle.hidden = !on || !panel.hidden;
+    toggle.hidden = !on && panel.hidden;
   }
 
   function reveal(moveFocus) {
     panel.hidden = false;
-    toggle.hidden = true;
+    showToggle(!heroVisible);
     toggle.setAttribute("aria-expanded", "true");
+    if (badge && badge.parentNode) { badge.parentNode.removeChild(badge); badge = null; }
     if (moveFocus) {
       panel.setAttribute("tabindex", "-1");
       panel.focus();
     }
-    figWalk("panel", 900);
+    figWalk("chip", 900);
     greet();
   }
 
@@ -488,7 +514,9 @@
     try { localStorage.setItem(SEEN_KEY, "1"); } catch (err) { /* storage unavailable */ }
   }
 
-  toggle.addEventListener("click", openPanel);
+  toggle.addEventListener("click", function () {
+    if (panel.hidden) { openPanel(); } else { close(); }
+  });
   if (closeBtn) closeBtn.addEventListener("click", close);
 
   panel.addEventListener("keydown", function (event) {

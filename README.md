@@ -1,75 +1,92 @@
-# Slipstream — landing page
+# Slipstream
 
-Static landing page for a memecoin trading bot, with **Scout**: a blocky mascot in the corner
-that walks the page, spotlights what it is talking about and keeps one tip per section.
+Landing page for a memecoin trading bot, with Scout: a small scripted guide that
+walks the page with you and hands over a tip per section.
+
+Plain HTML, CSS and JavaScript. No build step, no framework, no network requests
+at runtime; the fonts are the system stacks and every graphic is inline SVG or a
+CSS gradient.
 
 ## Run it
 
-No build step, no dependencies, no network calls at runtime.
-
-```bash
+```
+cd Dashboard
 python -m http.server 8080
-# then open http://localhost:8080
 ```
 
-Opening `index.html` straight from disk also works; `localStorage` is unavailable on `file://`
-in some browsers, so Scout will greet you on every reload there.
+Then open <http://localhost:8080>. Opening `index.html` straight off disk works too.
 
 ## Files
 
 | File | What it holds |
 | --- | --- |
-| `index.html` | Markup, the inline SVG icon sprite, the three mascot instances, no external requests |
-| `styles.css` | Tokens, type scale, components, animations, reduced motion / transparency / contrast |
-| `app.js` | Nav state, scroll spy, staggered reveals, mascot states, segmented control, switches, Scout |
+| `index.html` | Markup, the icon sprite, the inline Scout figure, the background layers |
+| `styles.css` | Tokens, type scale, components, the figure's animation, the parallax layers |
+| `app.js` | Parallax, scroll spy, reveals, the strategy control, the switches, Scout |
 
-About 60 KB uncompressed over three requests. No web fonts, no images, no framework.
-
-## Scout, the mascot
-
-Geometry is read off the supplied artwork rather than redrawn by eye: a 22-column grid with rows
-`0.785` units tall, which keeps the original 460:361 silhouette. Body colour `#DA7757` is the
-colour sampled from that file. The same `<svg>` appears at three sizes — hero, corner button,
-panel header — and never twice at once: the corner copy arrives only after the hero copy has
-scrolled away (`branding.md › Best practices`, logos don't repeat).
-
-Everything it does is a class on the `<svg>`, with the keyframes in the stylesheet:
-
-| Class | What happens |
-| --- | --- |
-| *(default)* | `fig-bob` 3.6 s idle breathing, `fig-blink` 5.4 s |
-| `is-walking` | legs alternate on `fig-step-a` / `fig-step-b`, body bob speeds to 0.52 s |
-| `is-talking` | faster, smaller bob while Scout is typing |
-| `is-looking-left` / `is-looking-right` | eyes shift toward whatever is being pointed at |
-
-All of it stops under `prefers-reduced-motion`.
+About 65 KB over three requests, uncompressed.
 
 ## Design basis
 
-Built against Apple's Human Interface Guidelines through the `apple-design` skill, as a marketing
-page rather than app chrome: a thin sticky nav, centred section headers, alternating white and
-`#f2f2f7` bands, and one prominent button on screen at a time — the nav button fades in only once
-the page has moved.
+Built against the Apple Human Interface Guidelines through the `apple-design`
+skill. Light appearance only, by request: the page does not follow the system
+dark setting.
 
-Light appearance only, by request. The page no longer follows the system dark setting, and there
-is no appearance switch in it either way.
+Every text pair was verified with the skill's own contrast script, and against
+the worst case over the background art, meaning all three colour blooms and the
+grid overlapping at full strength under the weakest band:
 
-Type uses the system stacks split by optical size, so Windows 11 picks Segoe UI Variable
-Display / Text and macOS picks SF Pro Display / Text. Nothing is downloaded
-(`typography.md › Using system fonts`).
+| Pair | Ratio |
+| --- | --- |
+| `--label` on the grouped background | 18.82:1 |
+| `--label-2` on a cell | 5.97:1 |
+| `--label-2` at the worst point of the art | 4.90:1 |
+| `--accent-text` on a cell | 6.88:1 |
+| `--accent-text` at the worst point of the art | 5.32:1 |
+| White on `--accent-fill` | 5.41:1 |
+| White on `--red-fill` | 4.55:1 |
 
-The accent is derived from the mascot. Every text pair was recomputed; ratios sit in comments next
-to the tokens in `styles.css` and the set passes 4.5:1 throughout.
+`--label-2` sits at 0.80 alpha rather than Apple's 0.73 for exactly that reason:
+at 0.73 it measured 4.23:1 over the art, under the 4.5:1 floor.
 
-Scout says in its own header that it is a scripted guide and not a live model, because
-`generative-ai.md › Best practices` asks for that disclosure wherever an interface looks like an
-assistant.
+## The background
+
+A fixed layer behind everything, built from CSS only: three soft radial blooms
+at 0.12, 0.10 and 0.07 alpha, and a 64 px grid at 0.045 alpha masked to fade out.
+`app.js` moves each at its own fraction of the scroll offset, 0.24, 0.14, 0.32
+and 0.07, so they separate as you go down the page. The content bands sit over it
+at 0.82 and 0.88 alpha, which is what lets the movement read through them.
+
+Under `prefers-reduced-motion` the layers stop moving. Under
+`prefers-reduced-transparency` the whole layer is removed and the bands go solid.
+
+## Scout
+
+Drawn for this page on a 16 x 19.2 pixel grid: two ears, a visor across the head
+with a light in each eye, a darker torso with a chest light, two legs. The same
+markup is inlined twice, once at hero size and once as the avatar in the corner.
+
+| Class on `.fig` | What moves |
+| --- | --- |
+| idle | `fig-bob` 3.6 s on the whole body, `fig-blink` 5.4 s on the eyes, `fig-pulse` 2.8 s on the chest light |
+| `is-walking` | bob drops to 0.5 s, the legs alternate on `fig-step-a` and `fig-step-b` |
+| `is-talking` | bob at 1.4 s, the ears tilt on `fig-ear`, the chest light speeds to 1 s |
+| `is-looking-left` / `is-looking-right` | the eyes shift 0.45 units toward the thing being pointed at |
+
+The hero figure stands on a pool of light with a contact shadow that breathes on
+the same 3.6 s cycle as the bob.
+
+Scout speaks in a bubble anchored bottom right, with a tail pointing down at the
+avatar below it. Lines type in two characters per 14 ms tick; clicking the log
+renders everything pending at once. Every line is also mirrored into an
+`aria-live` region. The tour spotlights four targets in turn and scrolls each
+into view. Nothing Scout says is generated: the lines are written into `app.js`,
+and the panel says so in its own header.
 
 ## Not wired up yet
 
-- Every call to action points at an on-page section. Real targets need a sign-up URL.
-- The switches, the segmented control and **Stop All Bots** change the page only. Nothing is
-  connected to a backend.
-- The decision log is a fixed, labelled example. It is not a record of real fills, and no
-  performance figure appears anywhere on the page on purpose.
-- The footer carries on-page links only. Docs, Terms and Privacy need real URLs.
+- Every call to action points at a section of this page. They need a real sign-up URL.
+- The switches, the segmented control and Stop All Bots change the page only.
+- The decision log is labelled illustrative. No performance figure appears anywhere
+  on the page, and none should be added without a real record behind it.
+- The footer links point at sections of this page.
