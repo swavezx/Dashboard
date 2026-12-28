@@ -21,13 +21,23 @@ Then open <http://localhost:8080>. Opening `index.html` straight off disk works 
 | --- | --- |
 | `index.html` | Markup, the icon sprite, the two inline Scout figures |
 | `styles.css` | Tokens, layout, the figure's keyframes, the bubbles |
-| `app.js` | Motion loop, reveals, strategy control, switches, Scout |
+| `app.js` | Motion loop, reveals, the four interactive sections, Scout |
 | `assets/dunes-*.webp` | The background photo at 1280 and 2560 px wide |
 
 ## Layout
 
-The photo fills the window. Each section is one solid sheet on top of it, so text
-never sits on the picture outside the hero. Light appearance only, by request.
+The photo fills the window. Each section is one solid sheet with a headline and
+something to operate. The 190 px above every sheet is where Scout stands and talks.
+Light appearance only, by request.
+
+| Section | What you do | Data in `app.js` |
+| --- | --- | --- |
+| Decisions | Flip through coins, drag your two limits, the verdict follows | `COINS` |
+| Strategy | Pick a style, drag the sell line; it sells there or hits the 22 % trailing stop | `PRICES`, `STRATEGIES` |
+| Safety | Flip the checks, press the red button | `CHECK_LINES` |
+| Pricing | Drag the number of bots, the plan follows | `PLAN_LINES` |
+
+Coins and price curve are invented and labelled as such on the page.
 
 ## The background photo
 
@@ -55,12 +65,19 @@ Everything he does is a class on `.fig`:
 | `is-waving` | right arm |
 | `is-walking` | legs and arms swing, body leans toward `--lean` |
 | `is-hopping` | squash, jump, land |
+| `is-cheering` / `is-refusing` | both arms up / shakes his head |
+| `is-down` | falls over and gets up again |
+| `is-held` | dangles while being carried |
 
-- **Tour:** four stops in `TOUR`. He walks to the highlighted panel and stands on
-  its edge. Escape or the close button ends it.
-- **Tips:** one per section in `TIPS`, offered once on windows 900 px and wider.
-  Closing a tip stops the automatic ones for good (`slipstream.scout.muted` in
-  `localStorage`); pressing Scout still gives one.
+- **Place:** he stands on the sheet you are looking at and strolls after the
+  pointer. Once its edge has scrolled away he waits in the bottom right corner.
+- **Reactions:** `react(text, mood)` is the one entry point for controls.
+- **Carrying:** drag him anywhere; he walks back.
+- **Tour:** four stops in `TOUR`, each a small task. Doing it moves on, as does
+  Next. Escape or the close button ends it.
+- **Tips:** one per section in `TIPS`, offered once. Closing a bubble mutes tips
+  and remarks (`slipstream.scout.muted` in `localStorage`); pressing Scout
+  brings them back.
 - Every line is written into `app.js`. Nothing is generated.
 
 Under `prefers-reduced-motion` the photo holds still and Scout changes place
@@ -69,6 +86,6 @@ without walking.
 ## Not wired up yet
 
 - Every call to action points at a section of this page. They need a real sign-up URL.
-- The switches, the segmented control and Stop All Bots change the page only.
-- The decision log is labelled illustrative. No performance figure appears anywhere
-  on the page, and none should be added without a real record behind it.
+- All controls change the page only.
+- No real performance figure appears anywhere on the page, and none should be added
+  without a real record behind it.

@@ -23,15 +23,6 @@
 
 <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
   <defs>
-    <g id="i-bolt" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M13 2 4.5 13.5H11l-1 8.5 9-12h-6.5z"/>
-    </g>
-    <g id="i-sliders" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.3"/><circle cx="10" cy="17" r="2.3"/>
-    </g>
-    <g id="i-exit" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 8l-4 4 4 4M6 12h10"/>
-    </g>
     <g id="i-check" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
       <path d="m5 12.5 4.5 4.5L19 7"/>
     </g>
@@ -63,7 +54,7 @@
     <div class="wrap hero__inner">
       <div class="hero__text">
         <h1 class="t-display"><span class="rise"><span>Your rules.</span></span><span class="rise"><span>Its reflexes.</span></span></h1>
-        <p class="t-lead fade-up">A Solana memecoin bot that checks every new pair in under a second and buys only what passes all your gates.</p>
+        <p class="t-lead fade-up">The Solana memecoin bot that only buys what passes your checks.</p>
         <div class="btn-row fade-up">
           <a class="btn btn--prominent" href="#pricing">Start the Bot</a>
           <button class="btn btn--glass" type="button" data-scout-tour>Take the Tour <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg></button>
@@ -102,27 +93,32 @@
     <div class="wrap">
       <div class="sheet reveal">
         <div class="split">
-          <div>
-            <h2 class="t-section" id="decisions-title">Five gates. One answer.</h2>
-            <p class="t-lead">Every pair is checked against your limits. One failure ends it, and the reason is written down.</p>
+          <div class="coinside">
+            <h2 class="t-section" id="decisions-title">Would you buy it?</h2>
+            <button class="coin" type="button" id="coin" aria-label="Next coin"><span class="coin__face" id="coin-face">B</span></button>
+            <button class="btn btn--prominent" type="button" id="coin-next">Next Coin</button>
           </div>
-          <div class="log" id="decision-log">
-            <p class="log__head"><span class="t-headline">BONGO/SOL</span><span class="t-footnote t-secondary">Illustrative run</span></p>
-            <ul class="log__rows">
-            <li class="gate"><span class="gate__mark"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></span><span class="gate__key">Pair age</span><span class="gate__val">4 s</span></li>
-            <li class="gate"><span class="gate__mark"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></span><span class="gate__key">Liquidity</span><span class="gate__val">$62,400 locked</span></li>
-            <li class="gate"><span class="gate__mark"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></span><span class="gate__key">Mint authority</span><span class="gate__val">Revoked</span></li>
-            <li class="gate"><span class="gate__mark"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></span><span class="gate__key">Sell simulation</span><span class="gate__val">0.8% slippage</span></li>
-            <li class="gate gate--fail"><span class="gate__mark"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></span><span class="gate__key">Top holder</span><span class="gate__val">41%, cap is 35%</span></li>
+          <div class="panel" id="decision-log">
+            <p class="panel__head"><strong class="t-title-3" id="coin-name">BONGO</strong><span class="t-footnote t-secondary">Made-up coin</span></p>
+            <ul>
+              <li class="gate" id="gate-mint">
+                <span class="gate__mark"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></span><span class="gate__key">Supply locked</span><span class="gate__val"></span>
+              </li>
+              <li class="gate" id="gate-sell">
+                <span class="gate__mark"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></span><span class="gate__key">Can be sold</span><span class="gate__val"></span>
+              </li>
+              <li class="gate" id="gate-liquidity">
+                <span class="gate__mark"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></span><span class="gate__key">Liquidity</span><span class="gate__val"></span>
+                <input class="range" type="range" id="limit-liquidity" min="0" max="150" step="5" value="30" aria-label="Your minimum liquidity in thousand dollars">
+              </li>
+              <li class="gate" id="gate-holder">
+                <span class="gate__mark"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></span><span class="gate__key">Biggest wallet</span><span class="gate__val"></span>
+                <input class="range" type="range" id="limit-holder" min="0" max="60" step="1" value="35" aria-label="Your limit for the biggest wallet in percent">
+              </li>
             </ul>
-            <p class="log__verdict"><span>Verdict</span><strong>Skipped</strong></p>
+            <p class="verdict" id="verdict"><span>Bot says</span><strong></strong></p>
           </div>
         </div>
-        <ul class="facts">
-          <li><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bolt"/></svg><span><strong>Under a second</strong>Checks, simulation and signing in one pass.</span></li>
-          <li><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sliders"/></svg><span><strong>Gates, not scores</strong>Each one passes or it doesn&rsquo;t.</span></li>
-          <li><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-exit"/></svg><span><strong>Exits armed first</strong>Stops are placed before the buy goes out.</span></li>
-        </ul>
       </div>
     </div>
   </section>
@@ -130,28 +126,29 @@
   <section class="band" id="strategy" aria-labelledby="strategy-title">
     <div class="wrap">
       <div class="sheet reveal">
-        <div class="split">
-          <div>
-            <h2 class="t-section" id="strategy-title">Three ways to run it.</h2>
-            <p class="t-lead">Pick one per bot. Every value is yours to change.</p>
+        <div class="sheet__bar">
+          <h2 class="t-section" id="strategy-title">Pick your style.</h2>
+          <div class="segmented" role="group" aria-label="Strategy" id="strategy-switch">
+            <span class="segmented__thumb" aria-hidden="true"></span>
+            <button type="button" aria-pressed="true" data-strategy="sniper">Sniper</button>
+            <button type="button" aria-pressed="false" data-strategy="momentum">Momentum</button>
+            <button type="button" aria-pressed="false" data-strategy="exit">Exit only</button>
           </div>
-          <div id="strategy-panel">
-            <div class="segmented" role="group" aria-label="Strategy" id="strategy-switch">
-              <span class="segmented__thumb" aria-hidden="true"></span>
-              <button type="button" aria-pressed="true" data-strategy="sniper">Sniper</button>
-              <button type="button" aria-pressed="false" data-strategy="momentum">Momentum</button>
-              <button type="button" aria-pressed="false" data-strategy="exit">Exit only</button>
-            </div>
-            <div class="swap" id="strategy-swap" aria-live="polite">
-              <p class="t-body t-secondary" id="strategy-lead">Buys in the first blocks of a new pair. The fastest of the three and the least forgiving.</p>
-              <ul class="list" id="strategy-params" aria-label="Parameters">
-                <li class="list-row"><span class="list-row__text">Max pair age at entry</span><span class="list-row__value">8 s</span></li>
-                <li class="list-row"><span class="list-row__text">Position size</span><span class="list-row__value">0.25 SOL</span></li>
-                <li class="list-row"><span class="list-row__text">Max slippage</span><span class="list-row__value">1.5 %</span></li>
-                <li class="list-row"><span class="list-row__text">Take-profit</span><span class="list-row__value">2.5 &times;</span></li>
-              </ul>
-            </div>
+        </div>
+        <div class="panel" id="strategy-panel">
+          <div class="chart" id="chart" role="img" aria-label="Made-up price curve with the buy and sell point of the chosen strategy">
+            <svg viewBox="0 0 600 220" preserveAspectRatio="none" aria-hidden="true">
+              <path class="chart__price" id="chart-price"/>
+            </svg>
+            <svg class="chart__run" viewBox="0 0 600 220" preserveAspectRatio="none" aria-hidden="true">
+              <path class="chart__held" id="chart-held"/>
+            </svg>
+            <span class="chart__goal" id="chart-goal"></span>
+            <span class="chart__dot" id="chart-buy"><b>Buy</b></span>
+            <span class="chart__dot chart__dot--sell" id="chart-sell"><b>Sell</b></span>
           </div>
+          <label class="slider"><span>Sell at</span><input class="range" type="range" id="take-profit" min="1.2" max="3" step="0.1" value="2"><output id="take-profit-out" for="take-profit">2.0 &times;</output></label>
+          <p class="t-footnote t-secondary">Made-up chart, not a forecast.</p>
         </div>
       </div>
     </div>
@@ -160,34 +157,25 @@
   <section class="band" id="safety" aria-labelledby="safety-title">
     <div class="wrap">
       <div class="sheet reveal">
-        <div class="split">
+        <div class="split split--middle">
           <div>
-            <h2 class="t-section" id="safety-title">Limits sit above every strategy.</h2>
-            <p class="t-lead">A bot can tighten them, never loosen them. Hit one and it stops.</p>
-            <dl class="caps">
-              <div><dt>Top holder</dt><dd>35 %</dd></div>
-              <div><dt>Daily loss</dt><dd>2 SOL</dd></div>
-              <div><dt>Open positions</dt><dd>4</dd></div>
-            </dl>
+            <h2 class="t-section" id="safety-title">Keep the brakes on.</h2>
+            <button class="stop" type="button" id="kill-btn">Stop<br>all bots</button>
           </div>
-          <div>
-          <ul class="list" id="safety-checks" aria-label="Pre-trade checks">
+          <ul class="list" id="safety-checks" aria-label="Safety checks">
             <li class="list-row">
-              <span class="list-row__text"><span class="t-headline" id="sw1-label">Simulate the sell first</span><span class="t-footnote t-secondary">Tested on the live pool before any order.</span></span>
-              <button class="switch" type="button" role="switch" aria-checked="true" aria-labelledby="sw1-label"></button>
+              <span class="t-headline" id="sw-sell">Test the sell first</span>
+              <button class="switch" type="button" role="switch" data-check="sell" aria-checked="true" aria-labelledby="sw-sell"></button>
             </li>
             <li class="list-row">
-              <span class="list-row__text"><span class="t-headline" id="sw2-label">Require revoked mint</span><span class="t-footnote t-secondary">Skip pairs whose deployer can still mint.</span></span>
-              <button class="switch" type="button" role="switch" aria-checked="true" aria-labelledby="sw2-label"></button>
+              <span class="t-headline" id="sw-mint">Locked supply only</span>
+              <button class="switch" type="button" role="switch" data-check="mint" aria-checked="true" aria-labelledby="sw-mint"></button>
             </li>
             <li class="list-row">
-              <span class="list-row__text"><span class="t-headline" id="sw3-label">Pause on RPC lag</span><span class="t-footnote t-secondary">No entries while the node is behind.</span></span>
-              <button class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="sw3-label"></button>
+              <span class="t-headline" id="sw-lag">Pause when the network lags</span>
+              <button class="switch" type="button" role="switch" data-check="lag" aria-checked="true" aria-labelledby="sw-lag"></button>
             </li>
           </ul>
-          <button class="btn btn--destructive btn--block" type="button" id="kill-btn">Stop All Bots</button>
-          <p class="t-footnote t-secondary kill-status" id="kill-status" role="status"></p>
-          </div>
         </div>
       </div>
     </div>
@@ -196,44 +184,38 @@
   <section class="band" id="pricing" aria-labelledby="pricing-title">
     <div class="wrap">
       <div class="sheet reveal">
-        <div class="sheet__head">
-          <h2 class="t-section" id="pricing-title">Pay for the node, not the hype.</h2>
-          <p class="t-lead">Cancel whenever. No fee on your trades.</p>
+        <div class="sheet__bar">
+          <h2 class="t-section" id="pricing-title">How many bots?</h2>
+          <label class="slider"><span class="visually-hidden">Number of bots</span><input class="range" type="range" id="bots" min="1" max="10" step="1" value="3"><output id="bots-out" for="bots">3</output></label>
         </div>
-        <div class="plans">
-        <article class="plan reveal">
-          <h3 class="t-title-3">Free</h3>
-          <p class="plan__price"><span class="amount">&euro;0</span><span class="t-footnote t-secondary">forever</span></p>
-          <ul class="t-subhead">
-            <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> One bot</li>
-            <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> 0.5 SOL position cap</li>
-            <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> Public RPC</li>
-            <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> All safety checks</li>
-          </ul>
-          <a class="btn btn--tinted btn--block" href="#top">Start Free</a>
-        </article>
-        <article class="plan reveal plan--main" id="plan-pro">
-          <h3 class="t-title-3">Pro</h3>
-          <p class="plan__price"><span class="amount">&euro;39</span><span class="t-footnote t-secondary">per month</span></p>
-          <ul class="t-subhead">
-            <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> Five bots</li>
-            <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> No position cap</li>
-            <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> Private RPC and signer</li>
-            <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> Replay a pair on new settings</li>
-          </ul>
-          <a class="btn btn--prominent btn--block" href="#top">Start the Bot</a>
-        </article>
-        <article class="plan reveal">
-          <h3 class="t-title-3">Desk</h3>
-          <p class="plan__price"><span class="amount">&euro;149</span><span class="t-footnote t-secondary">per month</span></p>
-          <ul class="t-subhead">
-            <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> Unlimited bots</li>
-            <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> Dedicated node and signer</li>
-            <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> Webhook and REST access</li>
-            <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> Named engineer</li>
-          </ul>
-          <a class="btn btn--tinted btn--block" href="#top">Talk to Us</a>
-        </article>
+        <div class="plans" id="plans">
+          <article class="plan" data-plan="free">
+            <h3 class="t-title-3">Free</h3>
+            <p class="plan__price"><span class="amount">&euro;0</span><span class="t-footnote t-secondary">/ month</span></p>
+            <ul class="t-subhead">
+              <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> 1 bot, 0.5 SOL cap</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> Public node</li>
+            </ul>
+            <a class="btn btn--tinted btn--block" href="#top">Start Free</a>
+          </article>
+          <article class="plan" data-plan="pro">
+            <h3 class="t-title-3">Pro</h3>
+            <p class="plan__price"><span class="amount">&euro;39</span><span class="t-footnote t-secondary">/ month</span></p>
+            <ul class="t-subhead">
+              <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> 5 bots, no cap</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> Private node</li>
+            </ul>
+            <a class="btn btn--tinted btn--block" href="#top">Start the Bot</a>
+          </article>
+          <article class="plan" data-plan="desk">
+            <h3 class="t-title-3">Desk</h3>
+            <p class="plan__price"><span class="amount">&euro;149</span><span class="t-footnote t-secondary">/ month</span></p>
+            <ul class="t-subhead">
+              <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> Unlimited bots</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> Dedicated node</li>
+            </ul>
+            <a class="btn btn--tinted btn--block" href="#top">Talk to Us</a>
+          </article>
         </div>
       </div>
     </div>
@@ -241,8 +223,7 @@
 
   <footer class="footer">
     <div class="wrap">
-      <p class="t-footnote">Slipstream places real orders with real funds. A memecoin pair can go to zero inside a single block, and a bot that is faster than you are is also faster at losing. Set your caps before you start, and size them to what you can lose.</p>
-      <p class="t-footnote">Non-custodial: keys stay in your wallet, and you can revoke the signing delegate at any time. Scout is a scripted guide, not a live model.</p>
+      <p class="t-footnote">Real orders, real funds: a memecoin can go to zero in seconds. Only use what you can lose. Your keys stay in your wallet. Scout is a scripted guide, not a live model.</p>
     </div>
   </footer>
 
@@ -256,7 +237,7 @@
     <p class="bubble__text"></p>
     <div class="bubble__foot" id="scout-actions"></div>
   </section>
-  <button class="scout-btn" type="button" id="scout-fig" aria-label="Ask Scout" aria-expanded="false" aria-controls="scout-bubble">
+  <button class="scout-btn" type="button" id="scout-fig" aria-label="Ask Scout" title="Click me or pick me up" aria-expanded="false" aria-controls="scout-bubble">
         <svg class="fig" viewBox="0 0 16 19.2" aria-hidden="true">
           <g class="fig__all">
             <rect class="fig__leg fig__leg--1" x="4.9" y="15.4" width="2.1" height="3.8" rx=".5"/>

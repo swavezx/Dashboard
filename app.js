@@ -40,12 +40,8 @@
   }
 
   /* ------------------------------------------------------------------ *
-   * Scroll reveals and the decision log run
+   * Scroll reveals
    * ------------------------------------------------------------------ */
-
-  var reveals = all(".reveal");
-  var log = byId("decision-log");
-  all(".gate", log).forEach(function (row, i) { row.style.setProperty("--i", i); });
 
   function onceVisible(elements, cls, options) {
     var io = new IntersectionObserver(function (entries) {
@@ -57,70 +53,253 @@
     }, options);
     elements.forEach(function (el) { io.observe(el); });
   }
-  onceVisible(reveals, "is-in", { rootMargin: "0px 0px -10% 0px" });
-  onceVisible([log], "is-run", { threshold: 0.45 });
+  onceVisible(all(".reveal"), "is-in", { rootMargin: "0px 0px -10% 0px" });
+
+  /* Keeps the CSS thumb position of a range input in step with its value. */
+  function share(input, value) { return clamp((value - input.min) / (input.max - input.min), 0, 1); }
+  function paintRange(input) { input.style.setProperty("--at", share(input, input.value)); }
 
   /* ------------------------------------------------------------------ *
-   * Strategy control
+   * Coin check: the coin brings the numbers, the visitor sets the limits
    * ------------------------------------------------------------------ */
 
-  var STRATEGIES = {
-    sniper: {
-      lead: "Buys in the first blocks of a new pair. The fastest of the three and the least forgiving.",
-      params: [["Max pair age at entry", "8 s"], ["Position size", "0.25 SOL"], ["Max slippage", "1.5 %"], ["Take-profit", "2.5 \u00d7"]]
-    },
-    momentum: {
-      lead: "Waits for a pair to hold volume, then enters on confirmation. Later fills, fewer rugs.",
-      params: [["Min pair age at entry", "3 min"], ["Volume floor", "$40,000"], ["Position size", "0.5 SOL"], ["Take-profit", "1.8 \u00d7"]]
-    },
-    exit: {
-      lead: "Opens nothing. Puts a stop and a time limit on positions you bought by hand.",
-      params: [["Trailing stop", "22 %"], ["Hard stop", "\u221235 %"], ["Time limit", "45 min"], ["New entries", "Off"]]
-    }
+  var COINS = [
+    { name: "BONGO", hue: 24, mint: true, sell: true, liquidity: 62, holder: 41 },
+    { name: "NOODLO", hue: 48, mint: true, sell: true, liquidity: 120, holder: 9 },
+    { name: "FROGLO", hue: 130, mint: false, sell: true, liquidity: 90, holder: 22 },
+    { name: "OINKO", hue: 345, mint: true, sell: true, liquidity: 15, holder: 28 },
+    { name: "ZONKO", hue: 265, mint: true, sell: false, liquidity: 75, holder: 18 }
+  ];
+  var REASONS = {
+    mint: "They can print more. Nope!",
+    sell: "You could never sell it. Trap!",
+    liquidity: "Too little liquidity for me.",
+    holder: "One wallet owns too much."
   };
 
-  var strategySwitch = byId("strategy-switch");
-  var strategySwap = byId("strategy-swap");
-  var strategyRows = all(".list-row", strategySwap);
-  var swapTimer = 0;
-  strategyRows.forEach(function (row, i) { row.style.setProperty("--i", i + 1); });
+  var coinPanel = byId("decision-log");
+  var coinFace = byId("coin-face");
+  var limitLiquidity = byId("limit-liquidity");
+  var limitHolder = byId("limit-holder");
+  var coinIndex = 0;
+  var coinPasses = null;
+  var coinTimer = 0;
+  all(".gate", coinPanel).forEach(function (row, i) { row.style.setProperty("--i", i); });
 
-  function renderStrategy(key) {
-    var data = STRATEGIES[key];
-    strategySwap.classList.remove("is-new");
-    strategySwap.classList.add("is-out");
-    clearTimeout(swapTimer);
-    swapTimer = setTimeout(function () {
-      byId("strategy-lead").textContent = data.lead;
-      strategyRows.forEach(function (row, i) {
-        row.children[0].textContent = data.params[i][0];
-        row.children[1].textContent = data.params[i][1];
-      });
-      strategySwap.classList.remove("is-out");
-      strategySwap.classList.add("is-new");
-    }, reduceMotion.matches ? 0 : 180);
+  /* Returns the first gate that fails, or "" when the coin passes. */
+  function judgeCoin() {
+    var coin = COINS[coinIndex];
+    var ok = {
+      mint: coin.mint,
+      sell: coin.sell,
+      liquidity: coin.liquidity >= Number(limitLiquidity.value),
+      holder: coin.holder <= Number(limitHolder.value)
+    };
+    var values = { mint: coin.mint ? "Yes" : "No", sell: coin.sell ? "Yes" : "No", liquidity: "$" + coin.liquidity + "k", holder: coin.holder + "%" };
+    var limits = { liquidity: "min $" + limitLiquidity.value + "k", holder: "max " + limitHolder.value + "%" };
+    var failed = "";
+    Object.keys(ok).forEach(function (key) {
+      var row = byId("gate-" + key);
+      row.classList.toggle("is-bad", !ok[key]);
+      if (!ok[key] && !failed) failed = key;
+      var value = row.querySelector(".gate__val");
+      value.textContent = values[key];
+      if (!limits[key]) return;
+      var limit = document.createElement("small");
+      limit.textContent = limits[key];
+      value.appendChild(limit);
+    });
+    limitLiquidity.style.setProperty("--has", share(limitLiquidity, coin.liquidity));
+    limitHolder.style.setProperty("--has", share(limitHolder, coin.holder));
+    limitLiquidity.setAttribute("aria-valuetext", "at least $" + limitLiquidity.value + "k");
+    limitHolder.setAttribute("aria-valuetext", "at most " + limitHolder.value + "%");
+    byId("verdict").classList.toggle("is-bad", !!failed);
+    byId("verdict").lastElementChild.textContent = failed ? "Skip" : "Buy";
+    return failed;
   }
 
-  all("button", strategySwitch).forEach(function (button, index, buttons) {
-    button.addEventListener("click", function () {
-      if (button.getAttribute("aria-pressed") === "true") return;
-      buttons.forEach(function (other) { other.setAttribute("aria-pressed", String(other === button)); });
-      strategySwitch.style.setProperty("--at", index);
-      renderStrategy(button.getAttribute("data-strategy"));
-    });
-  });
+  function coinRemark(failed) {
+    if (failed) react(REASONS[failed], "is-refusing");
+    else react("All green. I\u2019d take it!", "is-cheering");
+  }
+
+  function nextCoin() {
+    coinIndex = (coinIndex + 1) % COINS.length;
+    coinPanel.classList.add("is-checking");
+    play(coinFace, "is-flipping", 800);
+    clearTimeout(coinTimer);
+    coinTimer = setTimeout(function () {
+      var coin = COINS[coinIndex];
+      coinFace.textContent = coin.name.charAt(0);
+      coinFace.style.setProperty("--hue", coin.hue);
+      byId("coin-name").textContent = coin.name;
+      var failed = judgeCoin();
+      coinPasses = !failed;
+      coinPanel.classList.remove("is-checking");
+      coinTimer = setTimeout(function () { coinRemark(failed); }, reduceMotion.matches ? 0 : 750);
+    }, reduceMotion.matches ? 0 : 260);
+  }
+
+  function limitMoved() {
+    var failed = judgeCoin();
+    if (coinPasses === !failed) return;
+    coinPasses = !failed;
+    clearTimeout(coinTimer);
+    coinTimer = setTimeout(function () {
+      coinRemark(failed);
+      if (!failed) tourDone("coin");
+    }, 350);
+  }
+
+  byId("coin").addEventListener("click", nextCoin);
+  byId("coin-next").addEventListener("click", nextCoin);
+  limitLiquidity.addEventListener("input", limitMoved);
+  limitHolder.addEventListener("input", limitMoved);
+  coinPasses = !judgeCoin();
 
   /* ------------------------------------------------------------------ *
-   * Switches and the stop button
+   * Strategy chart: one made-up curve, three entries, a movable exit
    * ------------------------------------------------------------------ */
+
+  var PRICES = [1, 1.02, 1.1, 1.05, 1.18, 1.3, 1.22, 1.38, 1.42, 1.36, 1.55, 1.7, 1.6, 1.82, 1.95, 1.84,
+    2.1, 2.25, 2.14, 2.4, 2.6, 2.48, 2.3, 2.38, 2.05, 1.9, 1.96, 1.6, 1.4, 1.3, 1.1, 0.95];
+  var TRAILING_STOP = 0.22;
+  var STRATEGIES = {
+    sniper: { entry: 1, label: "Buy", line: "In first. Fast and risky!" },
+    momentum: { entry: 8, label: "Buy", line: "I wait until it really moves." },
+    exit: { entry: 11, label: "You buy", line: "You buy, I guard the exit." }
+  };
+
+  var chart = byId("chart");
+  var takeProfit = byId("take-profit");
+  var strategySwitch = byId("strategy-switch");
+  var strategyKey = "sniper";
+  var chartStopped = false;
+  var chartTimer = 0;
+
+  /* Where the position closes: at the visitor's line, or at the trailing stop. */
+  function findExit(entry, multiple) {
+    var goal = PRICES[entry] * multiple;
+    var peak = PRICES[entry];
+    for (var i = entry + 1; i < PRICES.length; i++) {
+      if (PRICES[i] >= goal) return { index: i, stopped: false };
+      peak = Math.max(peak, PRICES[i]);
+      if (PRICES[i] <= peak * (1 - TRAILING_STOP)) return { index: i, stopped: true };
+    }
+    return { index: PRICES.length - 1, stopped: true };
+  }
+
+  function chartX(i) { return 3 + i / (PRICES.length - 1) * 94; }
+  function chartY(price) { return clamp(92 - (price - 0.9) / 1.8 * 84, 0, 100); }
+  function chartPath(from, to) {
+    return PRICES.slice(from, to + 1).map(function (price, i) {
+      return (i ? "L" : "M") + (chartX(from + i) * 6).toFixed(1) + " " + (chartY(price) * 2.2).toFixed(1);
+    }).join(" ");
+  }
+  function putDot(el, i) {
+    el.style.left = chartX(i) + "%";
+    el.style.top = chartY(PRICES[i]) + "%";
+  }
+
+  function drawChart(animate) {
+    var strategy = STRATEGIES[strategyKey];
+    var multiple = Number(takeProfit.value);
+    var exit = findExit(strategy.entry, multiple);
+    byId("chart-held").setAttribute("d", chartPath(strategy.entry, exit.index));
+    byId("chart-goal").style.top = chartY(PRICES[strategy.entry] * multiple) + "%";
+    byId("chart-buy").firstElementChild.textContent = strategy.label;
+    byId("chart-sell").firstElementChild.textContent = exit.stopped ? "Stop" : "Sell";
+    putDot(byId("chart-buy"), strategy.entry);
+    putDot(byId("chart-sell"), exit.index);
+    byId("take-profit-out").textContent = multiple.toFixed(1) + " \u00d7";
+    chart.classList.toggle("is-stopped", exit.stopped);
+    if (animate) play(chart, "is-new", 1600);
+    var changed = exit.stopped !== chartStopped;
+    chartStopped = exit.stopped;
+    return changed;
+  }
+
+  byId("chart-price").setAttribute("d", chartPath(0, PRICES.length - 1));
+  takeProfit.addEventListener("input", function () {
+    if (!drawChart(false)) return;
+    clearTimeout(chartTimer);
+    chartTimer = setTimeout(function () {
+      if (chartStopped) react("Too greedy! The stop caught it.", "is-refusing");
+      else react("Sold right at your line!", "is-cheering");
+    }, 350);
+  });
+  all("button", strategySwitch).forEach(function (button, index, buttons) {
+    button.addEventListener("click", function () {
+      buttons.forEach(function (other) { other.setAttribute("aria-pressed", String(other === button)); });
+      strategySwitch.style.setProperty("--at", index);
+      strategyKey = button.getAttribute("data-strategy");
+      drawChart(true);
+      react(STRATEGIES[strategyKey].line, "is-waving");
+      tourDone("strategy");
+    });
+  });
+  drawChart(false);
+  onceVisible([chart], "is-new", { threshold: 0.6 });
+
+  /* ------------------------------------------------------------------ *
+   * Safety switches and the stop button
+   * ------------------------------------------------------------------ */
+
+  var CHECK_LINES = {
+    sell: ["Without that you can get stuck!", "Good. No traps."],
+    mint: ["Uh oh. Now they can print more.", "Phew. Fixed supply only."],
+    lag: ["Trading blind? Not my style.", "Good. I wait when it lags."]
+  };
 
   all(".switch").forEach(function (sw) {
     sw.addEventListener("click", function () {
-      sw.setAttribute("aria-checked", String(sw.getAttribute("aria-checked") !== "true"));
+      var on = sw.getAttribute("aria-checked") !== "true";
+      sw.setAttribute("aria-checked", String(on));
+      react(CHECK_LINES[sw.getAttribute("data-check")][on ? 1 : 0], on ? "is-cheering" : "is-refusing");
     });
   });
   byId("kill-btn").addEventListener("click", function () {
-    byId("kill-status").textContent = "Demo page: no bots are connected, so there is nothing to stop.";
+    react("Demo page, so only I stop.", "is-down");
+    tourDone("stop");
+  });
+
+  /* ------------------------------------------------------------------ *
+   * Pricing: the number of bots picks the plan
+   * ------------------------------------------------------------------ */
+
+  var PLAN_LINES = { free: "One bot? Free is enough.", pro: "Pro fits you.", desk: "Big plans! Take Desk." };
+  var bots = byId("bots");
+  var planKey = "";
+  var planTimer = 0;
+
+  function fitPlan() {
+    var count = Number(bots.value);
+    var key = count === 1 ? "free" : count <= 5 ? "pro" : "desk";
+    byId("bots-out").textContent = count === 10 ? "10+" : count;
+    if (key === planKey) return false;
+    planKey = key;
+    all(".plan").forEach(function (plan) {
+      var fits = plan.getAttribute("data-plan") === key;
+      var button = plan.querySelector(".btn");
+      plan.classList.toggle("is-fit", fits);
+      button.classList.toggle("btn--prominent", fits);
+      button.classList.toggle("btn--tinted", !fits);
+    });
+    return true;
+  }
+  bots.addEventListener("input", function () {
+    if (!fitPlan()) return;
+    clearTimeout(planTimer);
+    planTimer = setTimeout(function () {
+      react(PLAN_LINES[planKey], "is-cheering");
+      tourDone("plan");
+    }, 350);
+  });
+  fitPlan();
+
+  all(".range").forEach(function (input) {
+    paintRange(input);
+    input.addEventListener("input", function () { paintRange(input); });
   });
 
   /* ------------------------------------------------------------------ *
@@ -128,24 +307,27 @@
    * ------------------------------------------------------------------ */
 
   var HERO_LINES = [
-    "Hi, I\u2019m Scout! Take the tour and I\u2019ll walk you through.",
-    "Four stops, about a minute. I do the walking.",
-    "Every line I say is written into this page. No live model in here."
+    "Hi, I\u2019m Scout! Wanna play?",
+    "Hey, that tickles!",
+    "I check coins. You set the rules.",
+    "Scroll down, I\u2019ll come along!"
   ];
 
+  /* Each stop is something to do. Doing it moves the tour on. */
   var TOUR = [
-    { target: "#decision-log", line: "One pair, five checks. Four passed, but one wallet holds 41%, so no order went out." },
-    { target: "#strategy-panel", line: "Pick a strategy here. Switch between them and the values change with it." },
-    { target: "#safety-checks", line: "Leave the sell simulation on. It is the check that catches most honeypots." },
-    { target: "#plan-pro", line: "Pro gets you a private node. On a public one you queue behind everyone else." }
+    { target: "#decision-log", task: "coin", line: "Drag the lower slider until I say Buy!" },
+    { target: "#strategy-panel", focus: "#strategy .sheet", task: "strategy", line: "Pick another style. Watch where I buy." },
+    { target: "#kill-btn", task: "stop", line: "Go on. Press the red button!" },
+    { target: "#plans", focus: "#pricing .sheet", task: "plan", line: "How many bots? Drag it!" }
   ];
 
   var TIPS = {
-    decisions: "Read this like a checklist. Any single line can end the trade.",
-    strategy: "Set the take-profit first. It tells you how much you can put in.",
-    safety: "Start with a low daily loss limit. You can always raise it later.",
-    pricing: "Try Free for a week first. The skips show you if your gates work."
+    decisions: "Drag the sliders. I\u2019ll judge!",
+    strategy: "Drag \u201cSell at\u201d. Get greedy!",
+    safety: "Dare to press the red one?",
+    pricing: "Slide it. I\u2019ll pick a plan."
   };
+  var HELD_LINES = ["Whoa! Put me down!", "I can see my dune from here!", "Wheee!"];
 
   var MUTE_KEY = "slipstream.scout.muted";
   var muted = false;
@@ -170,6 +352,17 @@
   var heroVisible = true;
   var hideTimer = 0;
   var leaveTimer = 0;
+  var tourTimer = 0;
+
+  /* Scout answers something the visitor did: a gesture always, a remark unless
+   * he was told to be quiet or is in the middle of the tour. */
+  function react(text, mood) {
+    if (!scout.box.classList.contains("is-on")) return;
+    play(scout.fig, mood, mood === "is-down" ? 3200 : mood === "is-waving" ? 1900 : 1100);
+    if (step >= 0 || muted) return;
+    showBubble(text, []);
+    hideLater(3400);
+  }
 
   function showBubble(text, chips, label) {
     clearTimeout(hideTimer);
@@ -178,6 +371,7 @@
     scout.bubble.hidden = true;
     scout.bubble.classList.remove("is-leaving");
     actions.textContent = "";
+    scout.bubble.classList.toggle("is-note", !chips.length);
     if (label) {
       var count = document.createElement("span");
       count.className = "bubble__step";
@@ -218,8 +412,8 @@
     }, ms);
   }
 
-  function giveTip() {
-    showBubble(TIPS[section] || TIPS.decisions, [{ label: "Take the Tour", quiet: true, action: startTour }]);
+  function giveTip(withTour) {
+    showBubble(TIPS[section] || TIPS.decisions, withTour ? [{ label: "Take the Tour", quiet: true, action: startTour }] : []);
   }
 
   function updatePresence() {
@@ -242,15 +436,25 @@
       else item.removeAttribute("aria-current");
     });
     if (!id || step >= 0) return;
-    /* On a narrow window the bubble would cover the text, so he waits to be asked. */
-    if (muted || tipped[id] || window.innerWidth < 900) { hideBubble(); return; }
+    wake();
+    if (muted || tipped[id]) { hideBubble(); return; }
     clearTimeout(hideTimer);
     hideTimer = setTimeout(function () {
-      if (step >= 0 || heroVisible || section !== id) return;
+      /* Only from the edge of the sheet: from the corner he would cover it. */
+      if (step >= 0 || heroVisible || section !== id || !perch()) return;
       tipped[id] = true;
-      giveTip();
-      hideLater(6500);
-    }, 900);
+      giveTip(false);
+      play(scout.fig, "is-waving", 1900);
+      hideLater(5000);
+    }, 700);
+  }
+
+  /* The sheet edge Scout stands on, if there is room above it. */
+  function perch() {
+    var sheet = section && document.querySelector("#" + section + " .sheet");
+    if (!sheet) return null;
+    var rect = sheet.getBoundingClientRect();
+    return rect.top > 145 && rect.top < window.innerHeight - 40 ? rect : null;
   }
 
   /* Position from layout, not from the painted box: a card that has not been
@@ -262,16 +466,30 @@
   }
 
   function goTo(index) {
+    clearTimeout(tourTimer);
+    tourTimer = 0;
     step = index;
-    target = document.querySelector(TOUR[index].target);
+    target = document.querySelector(TOUR[index].focus || TOUR[index].target);
     var last = index === TOUR.length - 1;
-    showBubble(TOUR[index].line, [{ label: last ? "Done" : "Next", action: last ? finishTour : function () { goTo(index + 1); } }], (index + 1) + " of " + TOUR.length);
+    showBubble(TOUR[index].line, [{ label: last ? "Done" : "Next", quiet: true, action: tourNext }], (index + 1) + " of " + TOUR.length);
 
     /* Leave room above the target for Scout, his bubble and the navigation bar. */
     var top = Math.max(290, (window.innerHeight - target.offsetHeight) / 2);
     window.scrollTo({ top: pageTop(target) - top, behavior: reduceMotion.matches ? "auto" : "smooth" });
     spot.classList.add("is-on");
     updatePresence();
+  }
+
+  function tourNext() {
+    if (step === TOUR.length - 1) finishTour();
+    else goTo(step + 1);
+  }
+
+  /* The visitor did what the current stop asked for. */
+  function tourDone(task) {
+    if (step < 0 || TOUR[step].task !== task || tourTimer) return;
+    showBubble(["Yes! That\u2019s it.", "Nice pick!", "Down I go\u2026", "Done!"][step], []);
+    tourTimer = setTimeout(function () { tourTimer = 0; tourNext(); }, task === "stop" ? 3300 : 2300);
   }
 
   function startTour() {
@@ -281,6 +499,8 @@
   }
 
   function endTour() {
+    clearTimeout(tourTimer);
+    tourTimer = 0;
     step = -1;
     target = null;
     spot.classList.remove("is-on");
@@ -290,9 +510,9 @@
 
   function finishTour() {
     endTour();
-    showBubble("That\u2019s everything! Tap me any time you want a tip.", []);
-    play(scout.fig, "is-waving", 1900);
-    hideLater(6000);
+    showBubble("That\u2019s it! Now pick me up.", []);
+    play(scout.fig, "is-cheering", 1100);
+    hideLater(5000);
   }
 
   function dismiss() {
@@ -309,11 +529,55 @@
     if (event.key === "Escape" && !scout.bubble.hidden) dismiss();
   });
   scout.button.addEventListener("click", function () {
+    if (dragged) { dragged = false; return; }
     play(scout.fig, "is-hopping", 750);
     if (step >= 0) return;
-    if (scout.bubble.hidden || scout.bubble.classList.contains("is-leaving")) giveTip();
+    muted = false;
+    try { localStorage.removeItem(MUTE_KEY); } catch (err) { /* storage unavailable */ }
+    if (scout.bubble.hidden || scout.bubble.classList.contains("is-leaving")) giveTip(true);
     else hideBubble();
   });
+
+  /* Pick him up and put him anywhere; he walks back by himself. */
+  var held = null;
+  var dragged = false;
+  var heldCount = 0;
+  scout.button.addEventListener("pointerdown", function (event) {
+    if (event.button) return;
+    dragged = false;
+    held = { id: event.pointerId, x: event.clientX, y: event.clientY, dx: event.clientX - pos.x, dy: event.clientY - pos.y, up: false };
+    scout.button.setPointerCapture(event.pointerId);
+  });
+  scout.button.addEventListener("pointermove", function (event) {
+    if (!held || event.pointerId !== held.id) return;
+    if (!held.up) {
+      if (Math.hypot(event.clientX - held.x, event.clientY - held.y) < 7) return;
+      held.up = true;
+      scout.box.classList.add("is-held");
+      scout.fig.classList.add("is-held");
+      if (step < 0) {
+        showBubble(HELD_LINES[heldCount++ % HELD_LINES.length], []);
+        clearTimeout(hideTimer);
+      }
+    }
+    held.x = event.clientX;
+    held.y = event.clientY;
+    wake();
+  });
+  function letGo() {
+    if (!held) return;
+    if (held.up) {
+      dragged = true;
+      setTimeout(function () { dragged = false; }, 50);
+      scout.box.classList.remove("is-held");
+      scout.fig.classList.remove("is-held");
+      if (step < 0) hideLater(900);
+    }
+    held = null;
+    wake();
+  }
+  scout.button.addEventListener("pointerup", letGo);
+  scout.button.addEventListener("pointercancel", letGo);
   all("[data-scout-tour]").forEach(function (button) { button.addEventListener("click", startTour); });
 
   function heroSay(index) {
@@ -347,6 +611,8 @@
   var pos = { x: 0, y: 0 };
   var gaze = [{ fig: hero.fig, x: 0, y: 0 }, { fig: scout.fig, x: 0, y: 0 }];
   var spotRect = null;
+  var stroll = window.innerWidth;
+  var lastGoal = null;
   var lastScroll = window.scrollY;
   var lastTime = 0;
   var frame = 0;
@@ -359,16 +625,24 @@
     moving = true;
   }
 
+  /* Where Scout belongs right now, and what he is standing on there. */
   function scoutGoal() {
     var w = scout.box.offsetWidth;
     var h = scout.box.offsetHeight;
-    var goal = { x: document.documentElement.clientWidth - w - 24, y: window.innerHeight - h - 24 };
-    if (target) {
-      var rect = target.getBoundingClientRect();
-      /* On a phone he stays at the edge, or the bubble would not fit beside him. */
-      if (window.innerWidth >= 560) goal.x = clamp(rect.right - w - 20, 16, goal.x);
-      goal.y = clamp(rect.top - h - 8, 70, goal.y);
-    }
+    var vw = document.documentElement.clientWidth;
+    var goal = { x: vw - w - 24, y: window.innerHeight - h - 24, on: "corner" };
+    var rect = target ? target.getBoundingClientRect() : perch();
+    if (!rect) return goal;
+    goal.on = target ? "tour" + step : section;
+    goal.y = target ? clamp(rect.top - h - 8, 70, goal.y) : rect.top - h;
+    /* On a phone he stays at the edge, or the bubble would not fit beside him. */
+    if (vw < 760) return goal;
+    /* His bubble opens to the left, so he keeps clear of the left side. */
+    var right = clamp(rect.right - w - 24, 340, goal.x);
+    if (target) { goal.x = right; return goal; }
+    /* Between remarks he strolls along the edge after the pointer. */
+    if (scout.bubble.hidden && Math.abs(pointer.x - w / 2 - stroll) > 130) stroll = pointer.x - w / 2;
+    goal.x = clamp(stroll, Math.max(340, rect.left + rect.width / 2), right);
     return goal;
   }
 
@@ -397,11 +671,26 @@
     ease(pan, "y", still ? 0 : -progress * vh * 0.42, 5, dt);
     ease(pan, "x", still ? 0 : (0.5 - pointer.x / vw) * vw * 0.035, 3, dt);
 
-    /* Scout */
+    /* Scout. While he stands on something he moves with it instead of chasing it. */
+    if (held && held.up) {
+      ease(pos, "x", held.x - held.dx, 22, dt);
+      ease(pos, "y", held.y - held.dy, 22, dt);
+      var room = scout.bubble.offsetWidth;
+      scout.box.style.setProperty("--bubble-x", (clamp(pos.x + scout.box.offsetWidth / 2 - room / 2, 8, vw - room - 24) - pos.x).toFixed(1) + "px");
+      lastGoal = null;
+    } else {
+      if (lastGoal && lastGoal.on === goal.on && Math.abs(pos.y - lastGoal.y) < 12) {
+        pos.y += goal.y - lastGoal.y;
+        if (goal.y !== lastGoal.y) moving = true;
+      }
+      lastGoal = goal;
+    }
     var fromX = pos.x;
     var fromY = pos.y;
-    ease(pos, "x", goal.x, 4.5, dt);
-    ease(pos, "y", goal.y, 4.5, dt);
+    if (!(held && held.up)) {
+      ease(pos, "x", goal.x, 4.5, dt);
+      ease(pos, "y", goal.y, 4.5, dt);
+    }
     var speed = Math.hypot(pos.x - fromX, pos.y - fromY) / dt;
     var walking = !still && speed > 45;
 
@@ -458,6 +747,10 @@
     wake();
   }, { passive: true });
   reduceMotion.addEventListener("change", wake);
+  /* A sheet that has just finished sliding in may have moved under Scout. */
+  document.addEventListener("transitionend", function (event) {
+    if (event.target.classList.contains("sheet")) wake();
+  });
   placeScout();
   wake();
 
