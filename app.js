@@ -126,11 +126,11 @@
   function nextCoin() {
     coinIndex = (coinIndex + 1) % COINS.length;
     coinPanel.classList.add("is-checking");
-    play(coinFace, "is-flipping", 800);
+    play(coinFace, "is-flipping", 520);
     clearTimeout(coinTimer);
     coinTimer = setTimeout(function () {
       var coin = COINS[coinIndex];
-      coinFace.textContent = coin.name.charAt(0);
+      byId("coin-glyph").setAttribute("href", "#c-" + coin.name.toLowerCase());
       coinFace.style.setProperty("--hue", coin.hue);
       byId("coin-name").textContent = coin.name;
       var failed = judgeCoin();

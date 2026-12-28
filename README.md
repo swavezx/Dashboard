@@ -39,6 +39,13 @@ Light appearance only, by request.
 
 Coins and price curve are invented and labelled as such on the page.
 
+## Round controls
+
+Sliders and switches share one 38 x 24 px knob (`--knob-w`, `--knob-h`). A slider
+fills from its minimum to the knob; on a coin check the tick is the coin's own value.
+Each coin has its own mark in the sprite, `c-<name>`, looked up by its name in `COINS`.
+On the chart an open ring is the buy and a solid point the exit.
+
 ## The background photo
 
 [Sand dunes by Brad Stell](https://unsplash.com/photos/a-group-of-sand-dunes-with-mountains-in-the-background-j3MKzKzNi9c)

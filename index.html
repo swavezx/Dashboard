@@ -32,6 +32,30 @@
     <g id="i-chev" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="m9 5 7 7-7 7"/>
     </g>
+    <g id="i-check-bold" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5.5 12.6 4.2 4.2L18.5 7.4"/></g>
+    <g id="i-close-bold" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="m7 7 10 10M17 7 7 17"/></g>
+    <!-- Coin marks: one solid tone, cut-outs in --cut -->
+    <g id="c-bongo" fill="currentColor">
+      <path d="M26 33h10v7H26z"/><path d="M5 22h24l-3.5 29c-3 3.5-14 3.5-17 0z"/><path d="M32 17h28l-4 35c-4 4-16 4-20 0z"/>
+      <ellipse cx="17" cy="21" rx="13" ry="5.5"/><ellipse cx="46" cy="16" rx="15" ry="6.5"/>
+      <g fill="none" stroke="var(--cut)" stroke-width="2.6" stroke-linecap="round"><path d="M4.5 26c5 4.5 20 4.5 25 0M31.5 22c6 5 23 5 29 0"/><path d="m8.5 34 4 11 4.5-11 4.5 11 4-11M36 31l5 15 5-15 5 15 5-15" stroke-linejoin="round"/></g>
+    </g>
+    <g id="c-noodlo" fill="currentColor">
+      <path d="M8 33h48c0 10-5 17-12 20v2.5a1.5 1.5 0 0 1-1.5 1.5h-21a1.5 1.5 0 0 1-1.5-1.5V53C13 50 8 43 8 33z"/>
+      <g fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"><path d="M16 29c0-8 9-8 9 0M25 29c0-10 11-10 11 0M36 29c0-8 10-8 10 0M34 17 54 7M37 21 57 13"/></g>
+    </g>
+    <g id="c-froglo" fill="currentColor">
+      <circle cx="19" cy="20" r="9.5"/><circle cx="45" cy="20" r="9.5"/><path d="M32 18c15 0 24 8 24 19S46 54 32 54 8 48 8 37s9-19 24-19z"/>
+      <g fill="var(--cut)"><circle cx="19" cy="20" r="4.2"/><circle cx="45" cy="20" r="4.2"/></g><path d="M19 38c6 7 20 7 26 0" fill="none" stroke="var(--cut)" stroke-width="3.6" stroke-linecap="round"/>
+    </g>
+    <g id="c-oinko" fill="currentColor">
+      <path d="M11 9c7 0 12 3 14 7a30 30 0 0 1 14 0c2-4 7-7 14-7 1 7-1 13-4 16 3 3 5 7 5 12 0 11-9 18-22 18S10 48 10 37c0-5 2-9 5-12-3-3-5-9-4-16z"/>
+      <g fill="var(--cut)"><circle cx="22" cy="29" r="3"/><circle cx="42" cy="29" r="3"/><rect x="21" y="35" width="22" height="13" rx="6.5"/></g><ellipse cx="28" cy="41.5" rx="2.1" ry="3"/><ellipse cx="36" cy="41.5" rx="2.1" ry="3"/>
+    </g>
+    <g id="c-zonko" fill="currentColor">
+      <path d="M32 8c12 0 20 9 20 21v23c0 3-3 4-5 2l-4-4-5 5a2.5 2.5 0 0 1-3.5 0L32 52l-2.5 3a2.5 2.5 0 0 1-3.5 0l-5-5-4 4c-2 2-5 1-5-2V29C12 17 20 8 32 8z"/>
+      <g fill="var(--cut)"><ellipse cx="25" cy="28" rx="3.6" ry="5"/><ellipse cx="39" cy="28" rx="3.6" ry="5"/></g>
+    </g>
   </defs>
 </svg>
 
@@ -95,24 +119,24 @@
         <div class="split">
           <div class="coinside">
             <h2 class="t-section" id="decisions-title">Would you buy it?</h2>
-            <button class="coin" type="button" id="coin" aria-label="Next coin"><span class="coin__face" id="coin-face">B</span></button>
+            <div class="coin" id="coin" aria-hidden="true"><div class="coin__face" id="coin-face"><svg viewBox="0 0 64 64"><use id="coin-glyph" href="#c-bongo"/></svg></div></div>
             <button class="btn btn--prominent" type="button" id="coin-next">Next Coin</button>
           </div>
           <div class="panel" id="decision-log">
             <p class="panel__head"><strong class="t-title-3" id="coin-name">BONGO</strong><span class="t-footnote t-secondary">Made-up coin</span></p>
             <ul>
               <li class="gate" id="gate-mint">
-                <span class="gate__mark"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></span><span class="gate__key">Supply locked</span><span class="gate__val"></span>
+                <span class="gate__mark"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check-bold"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close-bold"/></svg></span><span class="gate__key">Supply locked</span><span class="gate__val"></span>
               </li>
               <li class="gate" id="gate-sell">
-                <span class="gate__mark"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></span><span class="gate__key">Can be sold</span><span class="gate__val"></span>
+                <span class="gate__mark"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check-bold"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close-bold"/></svg></span><span class="gate__key">Can be sold</span><span class="gate__val"></span>
               </li>
               <li class="gate" id="gate-liquidity">
-                <span class="gate__mark"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></span><span class="gate__key">Liquidity</span><span class="gate__val"></span>
+                <span class="gate__mark"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check-bold"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close-bold"/></svg></span><span class="gate__key">Liquidity</span><span class="gate__val"></span>
                 <input class="range" type="range" id="limit-liquidity" min="0" max="150" step="5" value="30" aria-label="Your minimum liquidity in thousand dollars">
               </li>
               <li class="gate" id="gate-holder">
-                <span class="gate__mark"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></span><span class="gate__key">Biggest wallet</span><span class="gate__val"></span>
+                <span class="gate__mark"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check-bold"/></svg><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close-bold"/></svg></span><span class="gate__key">Biggest wallet</span><span class="gate__val"></span>
                 <input class="range" type="range" id="limit-holder" min="0" max="60" step="1" value="35" aria-label="Your limit for the biggest wallet in percent">
               </li>
             </ul>
@@ -160,7 +184,10 @@
         <div class="split split--middle">
           <div>
             <h2 class="t-section" id="safety-title">Keep the brakes on.</h2>
-            <button class="stop" type="button" id="kill-btn">Stop<br>all bots</button>
+            <button class="stop" type="button" id="kill-btn">
+              <span class="stop__ring"><span class="stop__disc"></span></span>
+              <span class="t-headline">Stop All Bots</span>
+            </button>
           </div>
           <ul class="list" id="safety-checks" aria-label="Safety checks">
             <li class="list-row">
@@ -233,7 +260,7 @@
 
 <div class="scout" id="scout">
   <section class="bubble bubble--right" id="scout-bubble" aria-label="Scout" tabindex="-1" hidden>
-    <button class="bubble__close" type="button" id="scout-close" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></button>
+    <button class="bubble__close" type="button" id="scout-close" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close-bold"/></svg></button>
     <p class="bubble__text"></p>
     <div class="bubble__foot" id="scout-actions"></div>
   </section>
