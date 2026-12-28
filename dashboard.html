@@ -44,7 +44,7 @@
     <div class="note__actions" id="note-actions"></div>
   </div>
 
-  <section class="card" aria-labelledby="pnl-title">
+  <section class="card card--pnl" aria-labelledby="pnl-title">
     <div class="pnl">
       <div>
         <h2 class="t-headline t-secondary" id="pnl-title">Profit and loss, this session</h2>
@@ -59,6 +59,8 @@
         <path class="plot__wash" id="plot-wash"/>
         <path class="plot__line" id="plot-line"/>
         <line class="plot__cross" id="plot-cross" visibility="hidden"/>
+        <line class="plot__limit" id="plot-limit" visibility="hidden"/>
+        <text class="plot__limit-label" id="plot-limit-label" text-anchor="end" visibility="hidden"></text>
         <circle class="plot__pulse" id="plot-pulse" r="6" visibility="hidden"/>
         <circle class="plot__tip" id="plot-tip" r="6" visibility="hidden"/>
       </svg>
@@ -73,8 +75,10 @@
 
   <section class="card control" aria-labelledby="share-title">
     <div class="control__share">
-      <h2 class="t-title-3" id="share-title">How much may the bot use?</h2>
-      <p class="t-subhead t-secondary" id="share-sum">Connect a wallet to see the amount.</p>
+      <div class="control__head">
+        <h2 class="t-title-3" id="share-title">How much may the bot use?</h2>
+        <p class="t-subhead t-secondary" id="share-sum">Connect a wallet to see the amount.</p>
+      </div>
       <div class="surf" id="surf">
         <div class="surf__track" aria-hidden="true"><span class="surf__fill" id="surf-fill"></span></div>
         <input class="surf__input" type="range" id="share" min="1" max="100" step="1" value="10" aria-labelledby="share-title" aria-describedby="share-sum">
@@ -83,6 +87,8 @@
           <div class="surf__lift" id="surf-lift">
             <div class="surf__body" id="surf-body">
               <div class="surf__bubble" id="surf-bubble"><b id="surf-value">10%</b></div>
+              <span class="surf__drop"></span>
+              <span class="surf__zzz"><i>z</i><i>z</i><i>z</i></span>
               <svg class="fig" viewBox="0 0 16 19.2" aria-hidden="true">
           <g class="fig__all">
             <rect class="fig__leg fig__leg--1" x="4.9" y="15.4" width="2.1" height="3.8" rx=".5"/>
@@ -115,11 +121,31 @@
           <button type="button" data-share="100" style="--p:1">100%</button>
         </div>
       </div>
+      <div class="guards">
+        <div class="guard">
+          <p class="guard__head"><label class="t-headline" for="limit">Stop at a loss of</label><output class="guard__out" id="limit-out" for="limit">10%</output></p>
+          <input class="range" type="range" id="limit" min="1" max="50" step="1" value="10" aria-describedby="limit-sum">
+          <p class="t-footnote t-secondary" id="limit-sum">The bot sells everything and stops.</p>
+        </div>
+        <div class="guard guard--row">
+          <div>
+            <p class="t-headline" id="alerts-title">Alerts</p>
+            <p class="t-footnote t-secondary" id="alerts-sum">Big win, loss limit, lost connection. Only while this tab is open.</p>
+          </div>
+          <button class="switch" type="button" role="switch" id="alerts" aria-checked="false" aria-labelledby="alerts-title" aria-describedby="alerts-sum"></button>
+        </div>
+      </div>
     </div>
     <button class="go" type="button" id="bot-btn">
       <span class="go__ring"><span class="go__disc"><span class="go__sign"></span></span></span>
       <span class="t-headline" id="bot-label">Start Bot</span>
     </button>
+  </section>
+
+  <section class="card card--held" aria-labelledby="held-title">
+    <h2 class="t-title-3" id="held-title" tabindex="-1">Open positions</h2>
+    <p class="t-subhead t-secondary" id="held-empty">Coins the bot holds show up here.</p>
+    <div class="held__scroll"><ul class="held" id="held"></ul></div>
   </section>
 
   <p class="t-footnote dash__foot">Your keys stay in your wallet. The page only asks for your public address and looks up its balance through PublicNode. Memecoins can go to zero in seconds.</p>

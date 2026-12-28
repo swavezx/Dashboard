@@ -50,6 +50,17 @@ Coins and price curve are invented and labelled as such on the page.
   from `RPC_URL` in `dashboard.js` (PublicNode; the official Solana node refuses
   browsers). Without Phantom a demo wallet with 10 SOL is offered.
 - **Share:** 1 to 100 % of the balance, locked while a session runs.
+- **Loss limit:** 1 to 50 % of the amount in use. The page stops the session when the
+  result reaches it, but only while the tab is open: the backend must enforce it too.
+  The line joins the graph once 40 % of the limit is lost; before that a label names it.
+- **Open positions:** updated live, each with its own "Sell Now". Clicks within half a
+  second after a row disappears are ignored, because another row slides into its place.
+- **Alerts:** browser notifications for +10, 25, 50, 100, 200 and 500 %, the loss limit,
+  a lost connection and a stop by the backend, only while the tab is open but not in
+  focus. Android Chrome needs a service worker for this and is told so. Alerts with
+  the tab closed, for example through Telegram, have to come from the backend.
+- **Scout:** cheers or shakes his head at a sale, shivers from 70 % of the loss limit,
+  falls over when it is reached, sleeps after 45 s without a trade, click or key.
 - **Session:** the graph starts at zero with every start and keeps the last session
   after a stop. A reload clears it.
 
@@ -60,10 +71,18 @@ Replace `feed.js`. It must define `window.SlipstreamFeed`:
 ```js
 {
   isDemo: false,                              // true shows the demo badge
-  start(session, onPoint, onError) {          // session: { address, percent, stake }
-    // onPoint({ t: ms since 1970, pnl: SOL since the start })
-    // onError("text shown to the user")      // the next onPoint clears it
-    return function stop() {};                // called on Stop and on disconnect
+  start(session, on) {
+    // session: { address, percent, stake, lossLimit }    stake and lossLimit in SOL
+    // on.point({ t: ms since 1970, pnl: SOL since the start })
+    // on.positions([{ id, name, cost, value }])   always the full list, SOL
+    // on.error("text shown to the user")          the next on.point clears it
+    // on.stopped(reason, pnl)                     the backend ended the session;
+    //                                             reason: "limit" or a sentence to show
+    return {
+      sell(id) {},   // promise; reject if the sale failed. Then send the new positions
+      stop() {}      // sell everything, end the session. Promise of { pnl } after the
+                     // last sale; reject if it could not be confirmed
+    };
   }
 }
 ```

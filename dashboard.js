@@ -8,6 +8,10 @@
   var LAMPORTS = 1e9;
   var MAX_POINTS = 2400;
   var AUTO_KEY = "slipstream.wallet.auto";
+  var ALERTS_KEY = "slipstream.alerts";
+  var WIN_MARKS = [10, 25, 50, 100, 200, 500];   /* percent of the stake, one alert each */
+  var NERVOUS_AT = 0.7;                          /* share of the loss limit */
+  var SLEEP_AFTER = 45000;
 
   var feed = window.SlipstreamFeed;
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -28,11 +32,12 @@
     var tail = (s % 60 < 10 ? "0" : "") + s % 60;
     return h ? h + ":" + (m < 10 ? "0" : "") + m + ":" + tail : m + ":" + tail;
   }
-  function remember(on) {
-    try { if (on) localStorage.setItem(AUTO_KEY, "1"); else localStorage.removeItem(AUTO_KEY); } catch (e) { /* storage blocked */ }
+
+  function store(key, on) {
+    try { if (on) localStorage.setItem(key, "1"); else localStorage.removeItem(key); } catch (e) { /* storage blocked */ }
   }
-  function remembered() {
-    try { return localStorage.getItem(AUTO_KEY) === "1"; } catch (e) { return false; }
+  function stored(key) {
+    try { return localStorage.getItem(key) === "1"; } catch (e) { return false; }
   }
 
   /* One message line under the header. Actions: [{ label, run }] or [{ label, href }]. */
@@ -107,7 +112,7 @@
     if (session) stopBot();
     wallet = { address: address, balance: null, demo: false };
     note("");
-    remember(true);
+    store(AUTO_KEY, true);
     paintWallet();
     readBalance();
   }
@@ -118,7 +123,7 @@
     balanceRequest++;
     wallet = { address: null, balance: null, demo: false };
     note("");
-    remember(false);
+    store(AUTO_KEY, false);
     paintWallet();
   }
 
@@ -199,6 +204,7 @@
   var stretch = { x: 0, v: 0 };
   var rideFrame = 0;
   var rideLast = 0;
+  var tagWidth = 76;
 
   function percent() { return Number(shareInput.value); }
   function shareAt() { return (percent() - 1) / 99; }
@@ -218,6 +224,9 @@
     byId("surf-board").style.transform = "scale(" + sx.toFixed(4) + "," + (1 / sx).toFixed(4) + ")";
     surfBody.style.transform = "translateY(" + (28 * (1 - 1 / sx)).toFixed(2) + "px) rotate(" + lean.x.toFixed(2) + "deg) scale(" + (1 + stretch.x * 0.4).toFixed(4) + "," + (1 / (1 + stretch.x * 0.4)).toFixed(4) + ")";
     byId("surf-bubble").style.transform = "rotate(" + sway.x.toFixed(2) + "deg) scale(" + number.toFixed(3) + ")";
+    /* A longer remark slides sideways to stay on the card; its pointer stays on Scout. */
+    var spare = Math.max(0, tagWidth * number - BOARD) / 2;
+    byId("surf-value").style.transform = "translateX(" + (clamp(ride.x, spare - 16, width - spare + 16) - ride.x).toFixed(1) + "px)";
     byId("surf-shadow").style.transform = "scale(" + (1 + y / 160).toFixed(3) + ")";
     byId("surf-fill").style.transform = "scaleX(" + ((BOARD / 2 + ride.x) / (width + BOARD)).toFixed(5) + ")";
   }
@@ -294,7 +303,8 @@
 
   function paintShare() {
     var amount = stake();
-    setText(byId("surf-value"), percent() + "%");
+    if (!sayTimer) tag(percent() + "%");
+    paintLimit();
     var text = "Connect a wallet to see the amount.";
     if (amount !== null) text = sol(amount, 3) + " of " + sol(wallet.balance, 3) + " SOL";
     else if (connected()) text = "Loading your balance\u2026";
@@ -357,11 +367,113 @@
     wakeRider();
   }).observe(surf);
 
+  /* ------------------------------------------------------------------ *
+   * Scout's moods while the bot runs
+   * ------------------------------------------------------------------ */
+
+  var actTimer = 0;
+  var actClass = "";
+  var sayTimer = 0;
+  var sleepTimer = 0;
+
   function act(cls, ms) {
     if (reduceMotion.matches) return;
+    clearTimeout(actTimer);
+    if (actClass) surfFig.classList.remove(actClass);
+    void surfFig.getBoundingClientRect();
+    actClass = cls;
     surfFig.classList.add(cls);
-    setTimeout(function () { surfFig.classList.remove(cls); }, ms);
+    actTimer = setTimeout(function () { surfFig.classList.remove(cls); actClass = ""; }, ms);
   }
+
+  function tag(text) {
+    var el = byId("surf-value");
+    if (el.textContent === text) return;
+    el.textContent = text;
+    tagWidth = el.offsetWidth;
+    wakeRider();
+  }
+
+  /* A short remark in place of the percentage. */
+  function say(text) {
+    clearTimeout(sayTimer);
+    tag(text);
+    sayTimer = setTimeout(function () { sayTimer = 0; tag(percent() + "%"); }, 2600);
+  }
+
+  /* Anything worth noticing wakes him; after a quiet while he nods off. */
+  function stir() {
+    surf.classList.remove("is-asleep");
+    clearTimeout(sleepTimer);
+    sleepTimer = setTimeout(function () {
+      if (surf.classList.contains("is-nervous")) stir();
+      else surf.classList.add("is-asleep");
+    }, SLEEP_AFTER);
+  }
+
+  function paintNerves() {
+    var nervous = !!session && session.pnl <= -NERVOUS_AT * session.limit;
+    if (nervous === surf.classList.contains("is-nervous")) return;
+    surf.classList.toggle("is-nervous", nervous);
+    if (nervous) { stir(); say("Uh-oh\u2026"); }
+  }
+
+  ["pointerdown", "keydown"].forEach(function (type) { addEventListener(type, stir); });
+  stir();
+
+  /* ------------------------------------------------------------------ *
+   * Loss limit and alerts
+   * ------------------------------------------------------------------ */
+
+  var limitInput = byId("limit");
+  var alertsBtn = byId("alerts");
+  var alertsOn = false;
+
+  function paintLimit() {
+    var value = Number(limitInput.value);
+    var amount = session ? session.limit : stake() === null ? null : stake() * value / 100;
+    limitInput.style.setProperty("--at", (value - limitInput.min) / (limitInput.max - limitInput.min));
+    setText(byId("limit-out"), value + "%");
+    setText(byId("limit-sum"), amount === null ? "The bot sells everything and stops." : "At " + signed(-amount, 3) + " SOL the bot sells everything and stops.");
+    limitInput.setAttribute("aria-valuetext", value + " percent" + (amount === null ? "" : ", " + sol(amount, 3) + " SOL"));
+  }
+  limitInput.addEventListener("input", paintLimit);
+
+  function canNotify() { return "Notification" in window; }
+
+  function notify(title, body) {
+    try {
+      new Notification((feed.isDemo ? "Demo: " : "") + title, { body: body, tag: "slipstream", renotify: true });
+      return true;
+    } catch (error) { return false; }        /* Android Chrome only allows this from a service worker */
+  }
+
+  /* Only when the page is not being looked at; otherwise it already shows the news. */
+  function alertUser(title, body) {
+    if (alertsOn && (document.hidden || !document.hasFocus())) notify(title, body);
+  }
+
+  function setAlerts(on) {
+    alertsOn = on;
+    alertsBtn.setAttribute("aria-checked", String(on));
+    store(ALERTS_KEY, on);
+  }
+
+  alertsBtn.addEventListener("click", function () {
+    if (alertsOn) { setAlerts(false); return; }
+    if (!canNotify()) { note("This browser does not support alerts."); return; }
+    Notification.requestPermission().then(function (answer) {
+      if (answer === "denied") { note("Alerts are blocked for this page. Allow notifications in the browser settings, then switch them on again."); return; }
+      if (answer !== "granted") return;
+      if (!notify("Alerts are on", "You will hear about big wins, the loss limit and lost connections.")) {
+        note("This browser does not support alerts.");
+        return;
+      }
+      note("");
+      setAlerts(true);
+    });
+  });
+  if (stored(ALERTS_KEY) && canNotify() && Notification.permission === "granted") setAlerts(true);
 
   /* ------------------------------------------------------------------ *
    * Session
@@ -391,6 +503,7 @@
     byId("plot").classList.toggle("is-live", !!session && !session.lost);
     surf.classList.toggle("is-locked", !!session);
     shareInput.disabled = !!session;
+    limitInput.disabled = !!session;
     surfFig.style.setProperty("--gy", session ? -1.6 : 0);
     paintShare();
   }
@@ -409,45 +522,104 @@
       return;
     }
     note("");
-    var mine = { start: Date.now(), end: 0, stake: stake(), pnl: 0, points: null, lost: false, close: null };
+    var mine = { start: Date.now(), end: 0, stake: stake(), limit: stake() * Number(limitInput.value) / 100, pnl: 0, points: null, lost: false, handle: null, won: 0 };
     mine.points = [{ t: mine.start, pnl: 0 }];
+    var before = last;
+    session = last = mine;
+    paintHeld([]);
     try {
-      mine.close = feed.start({ address: wallet.address, percent: percent(), stake: mine.stake }, function (point) {
-        if (session !== mine || !isFinite(point.pnl) || !(point.t > mine.points[mine.points.length - 1].t)) return;
-        if (mine.lost) { mine.lost = false; note(""); paintBot(); }
-        addPoint(mine, point);
-      }, function (message) {
-        if (session !== mine) return;
-        mine.lost = true;
-        note(message || "The connection to the bot was lost. The graph is paused.");
-        paintBot();
+      mine.handle = feed.start({ address: wallet.address, percent: percent(), stake: mine.stake, lossLimit: mine.limit }, {
+        point: function (point) {
+          if (session !== mine || !isFinite(point.pnl) || !(point.t > mine.points[mine.points.length - 1].t)) return;
+          if (mine.lost) { mine.lost = false; note(""); paintBot(); }
+          addPoint(mine, point);
+          watchSession(mine);
+        },
+        positions: function (list) {
+          if (session !== mine) return;
+          remarkOnSales(list);
+          paintHeld(list);
+        },
+        error: function (message) {
+          if (session !== mine || mine.lost) return;
+          mine.lost = true;
+          message = message || "The connection to the bot was lost. The graph is paused.";
+          note(message);
+          alertUser("Connection lost", message);
+          paintBot();
+        },
+        /* The backend ended the session itself: reason "limit" or a sentence to show. */
+        stopped: function (reason, pnl) {
+          if (session !== mine) return;
+          if (typeof pnl === "number" && isFinite(pnl)) mine.pnl = pnl;
+          stopBot(reason || "The bot stopped.");
+        }
       });
     } catch (error) {
+      session = null;
+      last = before;
       note("The bot could not be started.");
       return;
     }
-    session = last = mine;
     byId("plot-empty").hidden = true;
     byId("live").textContent = "Bot started";
     clockTimer = setInterval(paintSession, 1000);
     drawn = null;
     hideRead();
     act("is-cheering", 1100);
+    stir();
     paintBot();
     paintSession();
     wakePlot();
     paintTable();
   }
 
-  function stopBot() {
+  /* The page watches the limit too, so a slow backend is not the only guard. */
+  function watchSession(mine) {
+    paintNerves();
+    if (mine.pnl <= -mine.limit) { stopBot("limit"); return; }
+    var gain = mine.pnl / mine.stake * 100;
+    var mark = WIN_MARKS.filter(function (m) { return gain >= m; }).pop() || 0;
+    if (mark <= mine.won) return;
+    mine.won = mark;
+    act("is-cheering", 1100);
+    say("+" + mark + "%!");
+    alertUser("Up " + mark + "%", signed(mine.pnl, 4) + " SOL this session.");
+  }
+
+  /* reason: nothing when the user stopped it, "limit", or a sentence to show. */
+  function stopBot(reason) {
     var done = session;
     session = null;
-    if (done.close) done.close();
+    var ending = null;
+    try { ending = done.handle && done.handle.stop(); } catch (error) { ending = Promise.reject(error); }
+    /* Selling what was still open can move the result once more. */
+    Promise.resolve(ending).then(function (answer) {
+      if (answer && typeof answer.pnl === "number" && isFinite(answer.pnl)) done.pnl = answer.pnl;
+      if (last === done) paintSession();
+      if (reason !== "limit") return;
+      var news = "The bot stopped at " + signed(done.pnl, 4) + " SOL.";
+      if (last === done && !session) note("Loss limit reached. " + news);
+      alertUser("Loss limit reached", news);
+    }).catch(function () {
+      note("The bot did not confirm the stop. Check your wallet for open positions.");
+      alertUser("Stop not confirmed", "Check your wallet for open positions.");
+    });
+    paintHeld([]);
+    paintNerves();
+    stir();
     done.end = Date.now();
     clearInterval(clockTimer);
     if (done.lost) note("");
     byId("live").textContent = "Bot stopped. " + signed(done.pnl, 4) + " SOL";
-    act(done.pnl < 0 ? "is-refusing" : "is-cheering", done.pnl < 0 ? 1000 : 1100);
+    if (reason === "limit") {
+      act("is-down", 3200);
+      say("Enough!");
+      note("Loss limit reached. Selling everything\u2026");
+    } else {
+      act(done.pnl < 0 ? "is-refusing" : "is-cheering", done.pnl < 0 ? 1000 : 1100);
+      if (reason) { note(reason); alertUser("The bot stopped", reason); }
+    }
     paintBot();
     paintSession();
     wakePlot();
@@ -455,6 +627,107 @@
   }
 
   botBtn.addEventListener("click", function () { if (session) stopBot(); else startBot(); });
+
+  /* ------------------------------------------------------------------ *
+   * Open positions
+   * ------------------------------------------------------------------ */
+
+  var heldList = byId("held");
+  var held = {};                       /* id -> { data, row, value, gain, sell } */
+  var heldMovedAt = 0;
+
+  function gainOf(position) { return position.cost > 0 ? (position.value / position.cost - 1) * 100 : 0; }
+
+  function remarkOnSales(list) {
+    var still = {};
+    list.forEach(function (p) { still[p.id] = true; });
+    var ids = Object.keys(held);
+    if (list.some(function (p) { return !held[p.id]; })) stir();
+    ids.forEach(function (id) {
+      if (still[id]) return;
+      var gain = gainOf(held[id].data);
+      stir();
+      act(gain < 0 ? "is-refusing" : "is-cheering", gain < 0 ? 1000 : 1100);
+      say(held[id].data.name + " " + signed(gain, 1) + "%");
+      byId("live").textContent = "Sold " + held[id].data.name + ", " + signed(gain, 1) + " percent";
+    });
+  }
+
+  function makeRow(position) {
+    var row = document.createElement("li");
+    row.className = "held__row";
+    var disc = document.createElement("span");
+    var hue = 0;
+    for (var i = 0; i < position.name.length; i++) hue = (hue * 31 + position.name.charCodeAt(i)) % 360;
+    disc.className = "held__disc";
+    disc.style.setProperty("--hue", hue);
+    disc.setAttribute("aria-hidden", "true");
+    disc.textContent = position.name.charAt(0);
+    var text = document.createElement("div");
+    var name = document.createElement("p");
+    name.className = "t-headline held__name";
+    name.textContent = position.name;
+    var gain = document.createElement("p");
+    gain.className = "t-footnote held__gain";
+    text.append(name, gain);
+    var sell = document.createElement("button");
+    sell.type = "button";
+    sell.className = "btn btn--tinted btn--small";
+    sell.setAttribute("aria-label", "Sell " + position.name + " now");
+    sell.addEventListener("click", function () { sellNow(position.id); });
+    row.append(disc, text, sell);
+    heldList.appendChild(row);
+    return { data: position, row: row, gain: gain, sell: sell, selling: false };
+  }
+
+  function paintSell(item) {
+    item.sell.disabled = item.selling;
+    setText(item.sell, item.selling ? "Selling\u2026" : "Sell Now");
+  }
+
+  /* Rows keep their order, so a button never changes its coin while others update. */
+  function paintHeld(list) {
+    var still = {};
+    list.forEach(function (position) {
+      still[position.id] = true;
+      var item = held[position.id] || (held[position.id] = makeRow(position));
+      item.data = position;
+      var gain = signed(gainOf(position), 1);
+      setText(item.gain, gain + "%, " + signed(position.value - position.cost, 3) + " SOL");
+      item.gain.classList.toggle("is-up", gain.charAt(0) === "+");
+      item.gain.classList.toggle("is-down", gain.charAt(0) === "\u2212");
+      paintSell(item);
+    });
+    Object.keys(held).forEach(function (id) {
+      if (still[id]) return;
+      if (held[id].row.contains(document.activeElement)) byId("held-title").focus({ preventScroll: true });
+      held[id].row.remove();
+      delete held[id];
+      heldMovedAt = performance.now();
+    });
+    byId("held-empty").hidden = list.length > 0;
+    setText(byId("held-empty"), session ? "Nothing held right now." : "Coins the bot holds show up here.");
+  }
+
+  function sellNow(id) {
+    var mine = session;
+    var item = held[id];
+    if (!mine || !item || item.selling) return;
+    /* A row just vanished and this one slid under the pointer: not meant. */
+    if (performance.now() - heldMovedAt < 500) return;
+    item.selling = true;
+    paintSell(item);
+    var sale;
+    try { sale = mine.handle.sell(id); } catch (error) { sale = Promise.reject(error); }
+    Promise.resolve(sale).then(function () {
+      if (session === mine && !mine.lost) note("");
+    }).catch(function () {
+      if (session !== mine || held[id] !== item) return;
+      item.selling = false;
+      paintSell(item);
+      note(item.data.name + " could not be sold. Try again.");
+    });
+  }
 
   /* ------------------------------------------------------------------ *
    * Graph: one line, one axis in SOL, zero always in view
@@ -489,10 +762,14 @@
     return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * base;
   }
 
+  /* Far from the limit its line would squash the curve; the corner label stands in. */
+  function limitInView(lo) { return lo <= -0.4 * last.limit; }
+
   function bounds() {
     var lo = 0;
     var hi = 0;
     last.points.forEach(function (p) { lo = Math.min(lo, p.pnl); hi = Math.max(hi, p.pnl); });
+    if (limitInView(lo)) lo = Math.min(lo, -last.limit);
     var least = last.stake * 0.01;
     if (hi - lo < least) { var extra = (least - (hi - lo)) / 2; hi += extra; lo -= extra; }
     var room = (hi - lo) * 0.12;
@@ -550,6 +827,20 @@
       byId(id).setAttribute("cy", tipY);
       byId(id).setAttribute("visibility", "visible");
     });
+    var limitY = s.y(-last.limit);
+    var inView = limitY <= s.h - PAD.bottom;
+    var limitLine = byId("plot-limit");
+    limitLine.setAttribute("x1", PAD.left);
+    limitLine.setAttribute("x2", s.w - PAD.right);
+    limitLine.setAttribute("y1", limitY);
+    limitLine.setAttribute("y2", limitY);
+    limitLine.setAttribute("visibility", inView ? "visible" : "hidden");
+    var label = byId("plot-limit-label");
+    label.setAttribute("x", inView ? s.w - PAD.right : (PAD.left + s.w - PAD.right) / 2);
+    label.setAttribute("y", inView ? limitY - 6 : s.h - 4);
+    label.setAttribute("text-anchor", inView ? "end" : "middle");
+    label.setAttribute("visibility", "visible");
+    setText(label, "Stops at " + signed(-last.limit, 3) + " SOL" + (inView ? "" : " \u2193"));
     if (readIndex >= 0) placeRead(s);
   }
 
@@ -650,12 +941,13 @@
   /* ------------------------------------------------------------------ */
 
   byId("demo-badge").hidden = !feed.isDemo;
+  tagWidth = byId("surf-value").offsetWidth;
   paintWallet();
   paintBot();
   paintSession();
 
   /* Reconnects without a prompt, and only if the last visit ended connected. */
-  if (remembered() && findProvider()) {
+  if (stored(AUTO_KEY) && findProvider()) {
     attach(findProvider());
     provider.connect({ onlyIfTrusted: true }).then(function (answer) { useAddress(answer.publicKey); }).catch(function () { /* not trusted any more */ });
   }
