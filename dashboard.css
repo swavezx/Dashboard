@@ -1,0 +1,97 @@
+/* Slipstream dashboard. Tokens, buttons, type and Scout come from styles.css. */
+
+.dash { display: grid; gap: var(--space-4); padding-top: var(--space-5); padding-bottom: var(--space-6); }
+.dash > * { min-width: 0; }
+.card { padding: clamp(20px, 2.4vw, 28px) clamp(20px, 3vw, 36px); border-radius: var(--radius-lg); background: var(--sheet); box-shadow: 0 30px 80px -20px rgba(74, 45, 30, 0.28); }
+.dash__foot { padding: var(--space-3) var(--space-5); border-radius: var(--radius-md); background: var(--sheet); color: var(--label-2); }
+
+/* ---------- Wallet and messages ---------- */
+.wallet { display: flex; align-items: center; gap: var(--space-3); }
+.wallet__id { font-size: 0.9375rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.wallet .btn { min-height: 44px; }
+.btn:disabled { opacity: 0.6; cursor: default; transform: none; }
+.note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-5); padding: var(--space-4) var(--space-5); border-radius: var(--radius-md); background: var(--sheet); animation: note-in 0.5s var(--ease-out); }
+.note__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.note__actions:empty { display: none; }
+.note .btn { min-height: 44px; }
+@keyframes note-in { from { opacity: 0; transform: translateY(-12px); } }
+
+/* ---------- Profit and loss ---------- */
+.pnl { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--space-3); }
+.pnl__value { font-family: var(--font-display); font-size: clamp(2.25rem, 5vw, 3.25rem); line-height: 1.15; font-weight: 650; letter-spacing: -0.028em; font-variant-numeric: tabular-nums; }
+.pnl__value.is-up { color: var(--up); }
+.pnl__value.is-down { color: var(--down); }
+.badge { padding: 6px 14px; border-radius: var(--radius-pill); background: var(--fill); color: var(--accent-text); font-size: 0.8125rem; font-weight: 600; }
+
+.plot { position: relative; height: clamp(170px, 24vh, 320px); margin-top: var(--space-3); border-radius: var(--radius-sm); touch-action: pan-y; }
+.plot svg { width: 100%; height: 100%; overflow: visible; }
+.plot__grid { stroke: var(--separator); stroke-width: 1; }
+.plot__zero { stroke: #a08e84; stroke-width: 1; }
+.plot text { fill: var(--label-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+.plot__line { fill: none; stroke: var(--accent-fill); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.plot__wash { fill: var(--fill); }
+.plot__cross { stroke: var(--label-2); stroke-width: 1; }
+.plot__tip { fill: var(--accent-fill); stroke: var(--sheet); stroke-width: 2.5; }
+.plot__pulse { fill: var(--accent-fill); transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; }
+.is-live .plot__pulse { animation: tip-pulse 2s var(--ease-out) infinite; }
+@keyframes tip-pulse { from { opacity: 0.4; transform: scale(1); } to { opacity: 0; transform: scale(3.4); } }
+.plot__empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--label-2); text-align: center; }
+.plot__read { position: absolute; top: 0; left: 0; display: grid; padding: 6px 12px; border-radius: var(--radius-sm); background: var(--label); color: #ffffff; font-size: 0.8125rem; white-space: nowrap; pointer-events: none; }
+.plot__read strong { font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+
+.table { margin-top: 0; font-size: 0.9375rem; }
+.table summary { width: max-content; padding: 11px 0; color: var(--accent-text); font-weight: 550; cursor: pointer; }
+.table__scroll { max-height: 220px; overflow: auto; }
+.table table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.table th, .table td { padding: 8px 0; border-bottom: 1px solid var(--separator); text-align: left; }
+.table th:last-child, .table td:last-child { text-align: right; }
+
+/* ---------- Share slider: Scout rides the thumb ----------
+ * dashboard.js moves the parts; this only draws them. The real control is the
+ * range input lying invisibly over the track. */
+.control { display: grid; gap: var(--space-5); align-items: center; }
+@media (min-width: 760px) { .control { grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-7); } }
+.surf { --board: 56px; position: relative; height: 212px; }
+.surf__track { position: absolute; left: 0; right: 0; top: 150px; height: 8px; border-radius: 4px; background: #d8cbc3; overflow: hidden; }
+.surf__fill { position: absolute; inset: 0; background: var(--accent-fill); transform-origin: 0 50%; transform: scaleX(0); }
+.surf__input { -webkit-appearance: none; appearance: none; position: absolute; left: 0; top: 130px; width: 100%; height: 48px; margin: 0; opacity: 0; cursor: grab; touch-action: pan-y; }
+.surf__input:active { cursor: grabbing; }
+.surf__input::-webkit-slider-runnable-track { height: 48px; }
+.surf__input::-webkit-slider-thumb { -webkit-appearance: none; width: var(--board); height: 48px; }
+.surf__input::-moz-range-thumb { width: var(--board); height: 48px; border: 0; }
+.surf__rider { position: absolute; left: 0; top: 0; width: var(--board); height: 168px; pointer-events: none; will-change: transform; }
+.surf__lift { position: absolute; inset: 0; }
+.surf__body { position: absolute; left: -2px; bottom: 25px; width: 60px; transform-origin: 50% 100%; pointer-events: auto; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.surf__body:active { cursor: grabbing; }
+.surf__bubble { position: absolute; left: 50%; bottom: calc(100% + 10px); width: 76px; margin-left: -38px; transform-origin: 50% calc(100% + 8px); }
+.surf__bubble b { display: block; padding: 5px 0 6px; border-radius: 18px; background: var(--label); color: #ffffff; text-align: center; font-family: var(--font-display); font-size: 1.375rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.surf__bubble::after { content: ""; position: absolute; left: calc(50% - 7px); top: calc(100% - 1px); border: 7px solid transparent; border-top-color: var(--label); border-bottom: 0; }
+.surf__board { position: absolute; left: 0; bottom: 0; width: var(--board); height: 28px; border-radius: 14px; background: #ffffff; box-shadow: var(--knob-shadow); transform-origin: 50% 100%; }
+.surf__shadow { position: absolute; left: 4px; right: 4px; bottom: -5px; height: 9px; border-radius: 50%; background: radial-gradient(closest-side, rgba(58, 32, 20, 0.5), transparent); }
+.surf__input:focus-visible ~ .surf__rider .surf__board { outline: 3px solid var(--accent); outline-offset: 3px; }
+.surf__stops button { position: absolute; top: 172px; left: calc(var(--board) / 2 + var(--p) * (100% - var(--board))); width: 56px; height: 44px; margin-left: -28px; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--label-2); font-size: 0.9375rem; font-weight: 550; cursor: pointer; }
+.surf__stops button:hover { background: var(--fill); color: var(--accent-text); }
+.surf.is-locked .surf__fill { background: #8f7f76; }
+.surf.is-locked .surf__board { background: #efe7e2; }
+.surf.is-locked .surf__input, .surf.is-locked .surf__body, .surf.is-locked button { cursor: default; }
+.surf.is-locked .surf__stops { visibility: hidden; }
+
+/* Arms out for balance; both up once more than half is at stake. */
+.surf .fig__arm { transition: transform 0.35s var(--ease-pop); }
+.surf.is-moving .fig__arm--l { animation: none; transform: rotate(78deg); }
+.surf.is-moving .fig__arm--r { animation: none; transform: rotate(-78deg); }
+.surf.is-bold .fig__mouth { transform: scale(0.8, 1.6); }
+.surf.is-bold.is-moving .fig__arm--l { transform: rotate(140deg); }
+.surf.is-bold.is-moving .fig__arm--r { transform: rotate(-140deg); }
+
+/* ---------- Start and stop: the landing page's stop button with a second state ---------- */
+.go { --tone: var(--accent-fill); display: inline-flex; flex-direction: column; align-items: center; gap: var(--space-3); justify-self: center; min-width: 124px; padding: 0; border: 0; border-radius: var(--radius-md); background: none; cursor: pointer; }
+.go__ring { display: grid; place-items: center; width: 112px; height: 112px; border: 5px solid var(--tone); border-radius: 50%; transition: border-color 0.3s; }
+.go__disc { display: grid; place-items: center; width: 90px; height: 90px; border-radius: 50%; background: var(--tone); transition: transform 0.45s var(--ease-pop), background 0.3s; }
+.go__sign { width: 34px; height: 34px; background: #ffffff; clip-path: polygon(16% 0, 100% 50%, 100% 50%, 16% 100%); transition: clip-path 0.35s var(--ease-out); }
+.go.is-on { --tone: #d02c20; }
+.go.is-on .go__sign { clip-path: polygon(6% 6%, 94% 6%, 94% 94%, 6% 94%); }
+.go:hover .go__disc { transform: scale(1.04); }
+.go:active .go__disc { transform: scale(0.88); transition-duration: 0.08s; }
+
+@media (max-width: 480px) { .plot { height: 170px; } .wallet .btn { padding: 0 14px; } }

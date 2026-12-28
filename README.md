@@ -1,10 +1,10 @@
 # Slipstream
 
-Landing page for a memecoin trading bot, with Scout: a small animated guide who
-talks in speech bubbles and walks you from section to section.
+Landing page and dashboard for a memecoin trading bot, with Scout: a small animated
+guide who talks in speech bubbles and walks you from section to section.
 
-Plain HTML, CSS and JavaScript. No build step, no framework, no third-party
-requests at runtime.
+Plain HTML, CSS and JavaScript. No build step, no framework. The landing page makes
+no third-party requests; the dashboard makes one, to read the wallet's balance.
 
 ## Run it
 
@@ -14,6 +14,8 @@ python -m http.server 8080
 ```
 
 Then open <http://localhost:8080>. Opening `index.html` straight off disk works too.
+The dashboard is at `/dashboard.html`. Phantom only shows itself on `https://`,
+`localhost` and `127.0.0.1`, so connecting a wallet needs the server.
 
 ## Files
 
@@ -22,6 +24,8 @@ Then open <http://localhost:8080>. Opening `index.html` straight off disk works 
 | `index.html` | Markup, the icon sprite, the two inline Scout figures |
 | `styles.css` | Tokens, layout, the figure's keyframes, the bubbles |
 | `app.js` | Motion loop, reveals, the four interactive sections, Scout |
+| `dashboard.html`, `.css`, `.js` | Wallet, share slider, start/stop, live graph; builds on `styles.css` |
+| `feed.js` | Demo numbers for the graph. **The backend replaces this file** |
 | `assets/dunes-*.webp` | The background photo at 1280 and 2560 px wide |
 
 ## Layout
@@ -38,6 +42,40 @@ Light appearance only, by request.
 | Pricing | Drag the number of bots, the plan follows | `PLAN_LINES` |
 
 Coins and price curve are invented and labelled as such on the page.
+
+## Dashboard
+
+- **Wallet:** Phantom, public address only; nothing is ever signed. The balance comes
+  from `RPC_URL` in `dashboard.js` (PublicNode; the official Solana node refuses
+  browsers). Without Phantom a demo wallet with 10 SOL is offered.
+- **Share:** 1 to 100 % of the balance, locked while a session runs.
+- **Session:** the graph starts at zero with every start and keeps the last session
+  after a stop. A reload clears it.
+
+### Connecting the backend
+
+Replace `feed.js`. It must define `window.SlipstreamFeed`:
+
+```js
+{
+  isDemo: false,                              // true shows the demo badge
+  start(session, onPoint, onError) {          // session: { address, percent, stake }
+    // onPoint({ t: ms since 1970, pnl: SOL since the start })
+    // onError("text shown to the user")      // the next onPoint clears it
+    return function stop() {};                // called on Stop and on disconnect
+  }
+}
+```
+
+`t` must increase from point to point and use the same clock as the browser: points
+not newer than the previous one are dropped. `address` is `null` for the demo wallet. The backend must check for itself who
+owns an address; the page does not prove it.
+
+### The slider's motion
+
+Scout rides the thumb. The springs and jumps in `rideStep()` follow Disney's twelve
+principles, listed with their counterpart above that code. Under
+`prefers-reduced-motion` the thumb moves straight to its value.
 
 ## Round controls
 
@@ -92,7 +130,8 @@ without walking.
 
 ## Not wired up yet
 
-- Every call to action points at a section of this page. They need a real sign-up URL.
-- All controls change the page only.
+- "Start the Bot" and "Start Free" lead to the dashboard. The paid plans need a real sign-up URL.
+- All controls on the landing page change the page only.
+- The dashboard sends no orders. Its graph shows demo data until `feed.js` is replaced.
 - No real performance figure appears anywhere on the page, and none should be added
   without a real record behind it.

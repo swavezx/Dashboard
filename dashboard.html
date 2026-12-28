@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Slipstream Dashboard</title>
+<meta name="description" content="Connect a wallet, choose how much the bot may use, start it and watch the session.">
+<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="dashboard.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 19.2'><g fill='%23c2603d'><rect x='3.6' width='1.6' height='3.2'/><rect x='10.8' width='1.6' height='3.2'/><rect x='1.4' y='2.6' width='13.2' height='8.2'/></g><g fill='%23a24e2f'><rect x='3.6' y='10.6' width='8.8' height='5.4'/><rect x='4.9' y='15.8' width='2.1' height='3.4'/><rect x='9' y='15.8' width='2.1' height='3.4'/></g><rect x='3.4' y='4.9' width='9.2' height='2.9' fill='%235e2a1a'/><g fill='%23ffd9c2'><rect x='4.9' y='5.6' width='1.7' height='1.5'/><rect x='9.4' y='5.6' width='1.7' height='1.5'/><rect x='7.3' y='12.4' width='1.4' height='1.4'/></g></svg>">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="bg" aria-hidden="true">
+  <div class="bg__drift">
+    <img class="bg__photo" src="assets/dunes-2560.webp" srcset="assets/dunes-1280.webp 1280w, assets/dunes-2560.webp 2560w" sizes="max(106vw, 218vh)" width="2560" height="1707" alt="">
+  </div>
+</div>
+
+<header class="nav is-stuck">
+  <div class="wrap nav__inner">
+    <a class="wordmark" href="index.html">Slipstream</a>
+    <div class="wallet">
+      <span class="wallet__id" id="wallet-id" hidden></span>
+      <button class="btn btn--prominent btn--small" type="button" id="wallet-btn">Connect Wallet</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap dash" id="main">
+  <h1 class="visually-hidden">Dashboard</h1>
+
+  <div class="note" id="note" role="status" hidden>
+    <p id="note-text"></p>
+    <div class="note__actions" id="note-actions"></div>
+  </div>
+
+  <section class="card" aria-labelledby="pnl-title">
+    <div class="pnl">
+      <div>
+        <h2 class="t-headline t-secondary" id="pnl-title">Profit and loss, this session</h2>
+        <p class="pnl__value" id="pnl-value">0.0000 SOL</p>
+        <p class="t-subhead t-secondary" id="pnl-sub">Not started</p>
+      </div>
+      <span class="badge" id="demo-badge" hidden>Demo data, no orders are sent</span>
+    </div>
+    <div class="plot" id="plot" tabindex="0" role="img" aria-label="Profit and loss over the session. No session yet.">
+      <svg id="plot-svg" aria-hidden="true">
+        <g id="plot-grid"></g>
+        <path class="plot__wash" id="plot-wash"/>
+        <path class="plot__line" id="plot-line"/>
+        <line class="plot__cross" id="plot-cross" visibility="hidden"/>
+        <circle class="plot__pulse" id="plot-pulse" r="6" visibility="hidden"/>
+        <circle class="plot__tip" id="plot-tip" r="6" visibility="hidden"/>
+      </svg>
+      <p class="plot__empty" id="plot-empty">Start the bot to see the graph.</p>
+      <div class="plot__read" id="plot-read" hidden><strong></strong><span></span></div>
+    </div>
+    <details class="table" id="table">
+      <summary>Show as Table</summary>
+      <div class="table__scroll"><table><thead><tr><th scope="col">Time</th><th scope="col">Profit and loss</th></tr></thead><tbody id="table-body"></tbody></table></div>
+    </details>
+  </section>
+
+  <section class="card control" aria-labelledby="share-title">
+    <div class="control__share">
+      <h2 class="t-title-3" id="share-title">How much may the bot use?</h2>
+      <p class="t-subhead t-secondary" id="share-sum">Connect a wallet to see the amount.</p>
+      <div class="surf" id="surf">
+        <div class="surf__track" aria-hidden="true"><span class="surf__fill" id="surf-fill"></span></div>
+        <input class="surf__input" type="range" id="share" min="1" max="100" step="1" value="10" aria-labelledby="share-title" aria-describedby="share-sum">
+        <div class="surf__rider" id="surf-rider" aria-hidden="true">
+          <span class="surf__shadow" id="surf-shadow"></span>
+          <div class="surf__lift" id="surf-lift">
+            <div class="surf__body" id="surf-body">
+              <div class="surf__bubble" id="surf-bubble"><b id="surf-value">10%</b></div>
+              <svg class="fig" viewBox="0 0 16 19.2" aria-hidden="true">
+          <g class="fig__all">
+            <rect class="fig__leg fig__leg--1" x="4.9" y="15.4" width="2.1" height="3.8" rx=".5"/>
+            <rect class="fig__leg fig__leg--2" x="9" y="15.4" width="2.1" height="3.8" rx=".5"/>
+            <rect class="fig__arm fig__arm--l" x="1.9" y="11" width="1.9" height="4.3" rx=".7"/>
+            <rect class="fig__torso" x="3.6" y="10.2" width="8.8" height="5.9" rx=".7"/>
+            <rect class="fig__chest" x="7.3" y="12.6" width="1.4" height="1.4" rx=".3"/>
+            <rect class="fig__arm fig__arm--r" x="12.2" y="11" width="1.9" height="4.3" rx=".7"/>
+            <g class="fig__headgroup">
+              <rect class="fig__ear fig__ear--l" x="3.6" y="0" width="1.6" height="3.4" rx=".5"/>
+              <rect class="fig__ear fig__ear--r" x="10.8" y="0" width="1.6" height="3.4" rx=".5"/>
+              <rect class="fig__head" x="1.4" y="2.6" width="13.2" height="8.2" rx="1"/>
+              <rect class="fig__visor" x="3.1" y="4.5" width="9.8" height="3.2" rx=".7"/>
+              <g class="fig__gaze">
+                <rect class="fig__eye" x="4.9" y="5.3" width="1.7" height="1.6" rx=".3"/>
+                <rect class="fig__eye" x="9.4" y="5.3" width="1.7" height="1.6" rx=".3"/>
+              </g>
+              <rect class="fig__mouth" x="6.8" y="8.7" width="2.4" height=".9" rx=".4"/>
+            </g>
+          </g>
+        </svg>
+            </div>
+            <span class="surf__board" id="surf-board"></span>
+          </div>
+        </div>
+        <div class="surf__stops" id="surf-stops" role="group" aria-label="Quick choices">
+          <button type="button" data-share="25" style="--p:.2424">25%</button>
+          <button type="button" data-share="50" style="--p:.4949">50%</button>
+          <button type="button" data-share="75" style="--p:.7475">75%</button>
+          <button type="button" data-share="100" style="--p:1">100%</button>
+        </div>
+      </div>
+    </div>
+    <button class="go" type="button" id="bot-btn">
+      <span class="go__ring"><span class="go__disc"><span class="go__sign"></span></span></span>
+      <span class="t-headline" id="bot-label">Start Bot</span>
+    </button>
+  </section>
+
+  <p class="t-footnote dash__foot">Your keys stay in your wallet. The page only asks for your public address and looks up its balance through PublicNode. Memecoins can go to zero in seconds.</p>
+</main>
+
+<p class="visually-hidden" id="live" aria-live="polite"></p>
+
+<script src="feed.js" defer></script>
+<script src="dashboard.js" defer></script>
+</body>
+</html>
