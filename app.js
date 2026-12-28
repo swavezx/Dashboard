@@ -3,20 +3,60 @@
   "use strict";
 
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var hasIO = "IntersectionObserver" in window;
 
   /* ------------------------------------------------------------------ *
-   * Section tracking: drives the tab bar, the sidebar, the toolbar CTA
-   * and the tip Scout offers for wherever you are.
+   * The figure: one mascot, three instances. Everything it does is a
+   * class on the <svg>; the keyframes live in the stylesheet.
    * ------------------------------------------------------------------ */
 
-  var SECTIONS = ["overview", "strategy", "safety", "pricing"];
+  var figures = {
+    hero: document.getElementById("fig-hero"),
+    chip: document.getElementById("fig-chip"),
+    panel: document.getElementById("fig-panel")
+  };
+  var walkTimer = 0;
+  var lookTimer = 0;
+
+  function figState(which, cls, on) {
+    var el = figures[which];
+    if (el) el.classList.toggle(cls, !!on);
+  }
+
+  function figWalk(which, ms) {
+    if (reduceMotion.matches) return;
+    clearTimeout(walkTimer);
+    figState(which, "is-walking", true);
+    walkTimer = setTimeout(function () { figState(which, "is-walking", false); }, ms || 820);
+  }
+
+  function figLook(which, side) {
+    clearTimeout(lookTimer);
+    figState(which, "is-looking-left", side === "left");
+    figState(which, "is-looking-right", side === "right");
+    lookTimer = setTimeout(function () {
+      figState(which, "is-looking-left", false);
+      figState(which, "is-looking-right", false);
+    }, 1800);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Navigation bar: glass once the page moves, current section tracked.
+   * ------------------------------------------------------------------ */
+
+  var nav = document.getElementById("nav");
   var navItems = Array.prototype.slice.call(document.querySelectorAll("[data-nav]"));
-  var toolbarTitle = document.getElementById("toolbar-title");
-  var currentSection = "overview";
+  var SECTIONS = ["decisions", "strategy", "safety", "pricing"];
+  var currentSection = "decisions";
+
+  function onScroll() {
+    if (nav) nav.classList.toggle("is-stuck", window.scrollY > 8);
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
 
   function markCurrent(id) {
     currentSection = id;
-    if (toolbarTitle) toolbarTitle.textContent = sectionTitle(id);
     navItems.forEach(function (item) {
       if (item.getAttribute("data-nav") === id) {
         item.setAttribute("aria-current", "true");
@@ -26,9 +66,7 @@
     });
   }
 
-  markCurrent("overview");
-
-  if ("IntersectionObserver" in window) {
+  if (hasIO) {
     var ratios = Object.create(null);
     var spy = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
@@ -41,26 +79,53 @@
         if (ratio > bestRatio) { bestRatio = ratio; best = id; }
       });
       if (bestRatio > 0 && best !== currentSection) markCurrent(best);
-    }, { threshold: [0, 0.15, 0.4, 0.75, 1] });
+    }, { threshold: [0, 0.2, 0.5, 0.85, 1] });
 
     SECTIONS.forEach(function (id) {
       var el = document.getElementById(id);
       if (el) spy.observe(el);
     });
+  }
 
-    var heroCta = document.getElementById("hero-cta");
-    var toolbarCta = document.getElementById("toolbar-cta");
-    if (heroCta) {
-      new IntersectionObserver(function (entries) {
-        var past = !entries[0].isIntersecting;
-        if (toolbarCta) toolbarCta.classList.toggle("is-visible", past);
-        if (toolbarTitle) toolbarTitle.classList.toggle("is-visible", past);
-      }, { threshold: 0 }).observe(heroCta);
-    }
+  /* ------------------------------------------------------------------ *
+   * Scroll reveal, staggered inside each band.
+   * ------------------------------------------------------------------ */
+
+  var reveals = Array.prototype.slice.call(document.querySelectorAll(".reveal"));
+
+  if (!hasIO || reduceMotion.matches) {
+    reveals.forEach(function (el) { el.classList.add("is-in"); });
   } else {
-    var fallbackCta = document.getElementById("toolbar-cta");
-    if (fallbackCta) fallbackCta.classList.add("is-visible");
-    if (toolbarTitle) toolbarTitle.classList.add("is-visible");
+    var groups = Object.create(null);
+    reveals.forEach(function (el) {
+      var band = el.closest(".band");
+      var key = band && band.id ? band.id : "hero";
+      groups[key] = groups[key] || [];
+      el.style.setProperty("--reveal-delay", Math.min(groups[key].length, 5) * 70 + "ms");
+      groups[key].push(el);
+    });
+
+    var revealer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-in");
+        revealer.unobserve(entry.target);
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+
+    reveals.forEach(function (el) { revealer.observe(el); });
+
+    /* If the observer never reports (an old engine, a blocked frame loop), nothing
+     * above the fold would ever appear. Show those directly after a short grace. */
+    setTimeout(function () {
+      reveals.forEach(function (el) {
+        if (el.classList.contains("is-in")) return;
+        if (el.getBoundingClientRect().top < window.innerHeight) {
+          el.classList.add("is-in");
+          revealer.unobserve(el);
+        }
+      });
+    }, 1200);
   }
 
   /* ------------------------------------------------------------------ *
@@ -113,7 +178,7 @@
       label.className = "list-row__text";
       label.textContent = pair[0];
       var value = document.createElement("span");
-      value.className = "list-row__value is-mono";
+      value.className = "list-row__value";
       value.textContent = pair[1];
       row.appendChild(label);
       row.appendChild(value);
@@ -153,7 +218,7 @@
   }
 
   /* ------------------------------------------------------------------ *
-   * Scout: the guide
+   * Scout
    * ------------------------------------------------------------------ */
 
   var scout = document.getElementById("scout");
@@ -163,6 +228,7 @@
   var logEl = document.getElementById("scout-log");
   var chipsEl = document.getElementById("scout-chips");
   var liveEl = document.getElementById("scout-live");
+  var heroStage = document.getElementById("hero-stage");
 
   if (!scout || !panel || !toggle || !logEl || !chipsEl || !liveEl) return;
 
@@ -192,10 +258,17 @@
   ];
 
   var TIPS = {
-    overview: "Read the decision log as a checklist, not a result. Every line is a gate you set, and any one of them can end the trade.",
+    decisions: "Read the decision log as a checklist, not a result. Every line is a gate you set, and any one of them can end the trade.",
     strategy: "Set the take-profit before the position size. Deciding where you get out tells you how much you can put in.",
     safety: "The daily loss limit is the one cap worth setting low on day one. You can raise it later; a bad afternoon cannot lower it for you.",
     pricing: "Start on Free with the 0.5 SOL cap for a week. If the gates are doing their job you will see it in the skips, not in the fills."
+  };
+
+  var LABELS = {
+    decisions: "Decisions",
+    strategy: "Strategy",
+    safety: "Safety",
+    pricing: "Pricing"
   };
 
   /* --- message queue: one line at a time, always finishable ---------- */
@@ -204,10 +277,6 @@
   var active = null;
   var started = false;
   var tourStep = -1;
-
-  function announce(text) {
-    liveEl.textContent = text;
-  }
 
   function newLine(text, variant) {
     var line = document.createElement("p");
@@ -219,7 +288,6 @@
     caret.textContent = variant === "note" ? "\u00b7" : "\u203a";
 
     var body = document.createElement("span");
-
     line.appendChild(caret);
     line.appendChild(body);
     logEl.appendChild(line);
@@ -227,11 +295,9 @@
   }
 
   function settle(item) {
-    if (item.cursor && item.cursor.parentNode) {
-      item.cursor.parentNode.removeChild(item.cursor);
-    }
+    if (item.cursor && item.cursor.parentNode) item.cursor.parentNode.removeChild(item.cursor);
     item.body.textContent = item.text;
-    announce(item.text);
+    liveEl.textContent = item.text;
     logEl.scrollTop = logEl.scrollHeight;
   }
 
@@ -239,21 +305,12 @@
     if (active || !queue.length) return;
 
     var entry = queue.shift();
-
-    if (typeof entry === "function") {
-      entry();
-      pump();
-      return;
-    }
+    if (typeof entry === "function") { entry(); pump(); return; }
 
     var parts = newLine(entry.text, entry.variant);
     var item = { body: parts.body, text: entry.text, cursor: null, timer: 0 };
 
-    if (reduceMotion.matches) {
-      settle(item);
-      pump();
-      return;
-    }
+    if (reduceMotion.matches) { settle(item); pump(); return; }
 
     item.cursor = document.createElement("span");
     item.cursor.className = "scout__cursor";
@@ -262,25 +319,23 @@
 
     active = item;
     scout.classList.add("is-typing");
+    figState("panel", "is-talking", true);
 
     var index = 0;
     var step = function () {
       index = Math.min(index + 2, item.text.length);
       item.body.textContent = item.text.slice(0, index);
       logEl.scrollTop = logEl.scrollHeight;
-      if (index < item.text.length) {
-        item.timer = setTimeout(step, 14);
-        return;
-      }
+      if (index < item.text.length) { item.timer = setTimeout(step, 14); return; }
       active = null;
       scout.classList.remove("is-typing");
       settle(item);
+      if (!queue.length) figState("panel", "is-talking", false);
       pump();
     };
     step();
   }
 
-  /* Render everything still queued, immediately. */
   function flush() {
     if (active) {
       clearTimeout(active.timer);
@@ -297,17 +352,11 @@
         settle({ body: newLine(entry.text, entry.variant).body, text: entry.text, cursor: null, timer: 0 });
       }
     }
+    figState("panel", "is-talking", false);
   }
 
-  function say(text, variant) {
-    queue.push({ text: text, variant: variant || null });
-    pump();
-  }
-
-  function then(fn) {
-    queue.push(fn);
-    pump();
-  }
+  function say(text, variant) { queue.push({ text: text, variant: variant || null }); pump(); }
+  function then(fn) { queue.push(fn); pump(); }
 
   logEl.addEventListener("click", flush);
 
@@ -328,11 +377,11 @@
     if (!target) return;
     spotlitEl = target;
     target.classList.add("is-spotlit");
-    target.scrollIntoView({
-      behavior: reduceMotion.matches ? "auto" : "smooth",
-      block: "center"
-    });
-    spotlightTimer = setTimeout(clearSpotlight, 4500);
+    var box = target.getBoundingClientRect();
+    figLook("panel", box.left + box.width / 2 < window.innerWidth / 2 ? "left" : "right");
+    figWalk("panel");
+    target.scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth", block: "center" });
+    spotlightTimer = setTimeout(clearSpotlight, 4800);
   }
 
   /* --- chips ---------------------------------------------------------- */
@@ -349,14 +398,10 @@
     });
   }
 
-  function sectionTitle(id) {
-    return id.charAt(0).toUpperCase() + id.slice(1);
-  }
-
   function idleChips() {
     setChips([
       { label: tourStep >= TOUR.length ? "Run the Tour Again" : "Take the Tour", action: startTour },
-      { label: "Tip for " + sectionTitle(currentSection), action: giveTip },
+      { label: "Tip for " + (LABELS[currentSection] || "This Page"), action: giveTip },
       { label: "Hide", quiet: true, action: close }
     ]);
   }
@@ -371,7 +416,7 @@
 
   function giveTip() {
     flush();
-    say(TIPS[currentSection] || TIPS.overview, "note");
+    say(TIPS[currentSection] || TIPS.decisions, "note");
     then(idleChips);
   }
 
@@ -411,6 +456,14 @@
     idleChips();
   }
 
+  /* --- open and close -------------------------------------------------- */
+
+  var heroVisible = true;
+
+  function showToggle(on) {
+    toggle.hidden = !on || !panel.hidden;
+  }
+
   function reveal(moveFocus) {
     panel.hidden = false;
     toggle.hidden = true;
@@ -419,20 +472,19 @@
       panel.setAttribute("tabindex", "-1");
       panel.focus();
     }
+    figWalk("panel", 900);
     greet();
   }
 
-  function openPanel() {
-    if (panel.hidden) reveal(true);
-  }
+  function openPanel() { if (panel.hidden) reveal(true); }
 
   function close() {
     flush();
     clearSpotlight();
     panel.hidden = true;
-    toggle.hidden = false;
     toggle.setAttribute("aria-expanded", "false");
-    toggle.focus();
+    showToggle(!heroVisible);
+    if (!toggle.hidden) toggle.focus();
     try { localStorage.setItem(SEEN_KEY, "1"); } catch (err) { /* storage unavailable */ }
   }
 
@@ -450,6 +502,19 @@
     });
   });
 
+  /* The mascot is never on screen twice: the corner copy arrives only once
+   * the hero copy has scrolled away (branding.md > Best practices). */
+  if (hasIO && heroStage) {
+    new IntersectionObserver(function (entries) {
+      heroVisible = entries[0].isIntersecting;
+      showToggle(!heroVisible);
+      if (heroVisible) figWalk("hero", 700);
+    }, { threshold: 0 }).observe(heroStage);
+  } else {
+    heroVisible = false;
+    showToggle(true);
+  }
+
   /* Scout greets by itself only where there is room beside the content.
    * On a compact layout the panel would cover the page, so it waits to be asked
    * (popovers.md > Best practices: avoid displaying popovers in compact views). */
@@ -457,7 +522,7 @@
   try { seen = localStorage.getItem(SEEN_KEY) === "1"; } catch (err) { seen = false; }
   if (!seen && window.matchMedia("(min-width: 900px)").matches) {
     setTimeout(function () {
-      if (panel.hidden) reveal(false);
-    }, 1400);
+      if (panel.hidden && !heroVisible) reveal(false);
+    }, 900);
   }
 })();
