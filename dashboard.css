@@ -2,7 +2,7 @@
 
 .dash { display: grid; gap: var(--space-4); padding-top: var(--space-5); padding-bottom: var(--space-6); }
 .dash > * { min-width: 0; }
-.card { padding: clamp(20px, 2.4vw, 28px) clamp(20px, 3vw, 36px); border-radius: var(--radius-lg); background: var(--sheet); box-shadow: 0 30px 80px -20px rgba(74, 45, 30, 0.28); }
+.card { padding: clamp(20px, 2.4vw, 28px) clamp(20px, 3vw, 36px); border-radius: var(--radius-lg); background: var(--sheet); box-shadow: 0 30px 80px -20px var(--shadow); }
 .dash__foot { padding: var(--space-3) var(--space-5); border-radius: var(--radius-md); background: var(--sheet); color: var(--label-2); }
 
 /* ---------- Wallet and messages ---------- */
@@ -26,17 +26,17 @@
 .plot { position: relative; height: clamp(170px, 24vh, 320px); margin-top: var(--space-3); border-radius: var(--radius-sm); touch-action: pan-y; }
 .plot svg { width: 100%; height: 100%; overflow: visible; }
 .plot__grid { stroke: var(--separator); stroke-width: 1; }
-.plot__zero { stroke: #a08e84; stroke-width: 1; }
+.plot__zero { stroke: var(--line-zero); stroke-width: 1; }
 .plot text { fill: var(--label-2); font-size: 12px; font-variant-numeric: tabular-nums; }
-.plot__line { fill: none; stroke: var(--accent-fill); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.plot__line { fill: none; stroke: var(--line); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .plot__wash { fill: var(--fill); }
 .plot__cross { stroke: var(--label-2); stroke-width: 1; }
-.plot__tip { fill: var(--accent-fill); stroke: var(--sheet); stroke-width: 2.5; }
-.plot__pulse { fill: var(--accent-fill); transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; }
+.plot__tip { fill: var(--line); stroke: var(--sheet); stroke-width: 2.5; }
+.plot__pulse { fill: var(--line); transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; }
 .is-live .plot__pulse { animation: tip-pulse 2s var(--ease-out) infinite; }
 @keyframes tip-pulse { from { opacity: 0.4; transform: scale(1); } to { opacity: 0; transform: scale(3.4); } }
 .plot__empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--label-2); text-align: center; }
-.plot__read { position: absolute; top: 0; left: 0; display: grid; padding: 6px 12px; border-radius: var(--radius-sm); background: var(--label); color: #ffffff; font-size: 0.8125rem; white-space: nowrap; pointer-events: none; }
+.plot__read { position: absolute; top: 0; left: 0; display: grid; padding: 6px 12px; border-radius: var(--radius-sm); background: var(--tag); color: var(--tag-label); font-size: 0.8125rem; white-space: nowrap; pointer-events: none; }
 .plot__read strong { font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
 
 .table { margin-top: 0; font-size: 0.9375rem; }
@@ -52,7 +52,7 @@
 .control { display: grid; gap: var(--space-5); align-items: center; }
 @media (min-width: 760px) { .control { grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-7); } }
 .surf { --board: 56px; position: relative; height: 212px; }
-.surf__track { position: absolute; left: 0; right: 0; top: 150px; height: 8px; border-radius: 4px; background: #d8cbc3; overflow: hidden; }
+.surf__track { position: absolute; left: 0; right: 0; top: 150px; height: 8px; border-radius: 4px; background: var(--track-rest); overflow: hidden; }
 .surf__fill { position: absolute; inset: 0; background: var(--accent-fill); transform-origin: 0 50%; transform: scaleX(0); }
 .surf__input { -webkit-appearance: none; appearance: none; position: absolute; left: 0; top: 130px; width: 100%; height: 48px; margin: 0; opacity: 0; cursor: grab; touch-action: pan-y; }
 .surf__input:active { cursor: grabbing; }
@@ -64,15 +64,15 @@
 .surf__body { position: absolute; left: -2px; bottom: 25px; width: 60px; transform-origin: 50% 100%; pointer-events: auto; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .surf__body:active { cursor: grabbing; }
 .surf__bubble { position: absolute; left: 50%; bottom: calc(100% + 10px); width: 76px; margin-left: -38px; transform-origin: 50% calc(100% + 8px); }
-.surf__bubble b { display: block; padding: 5px 0 6px; border-radius: 18px; background: var(--label); color: #ffffff; text-align: center; font-family: var(--font-display); font-size: 1.375rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.surf__bubble::after { content: ""; position: absolute; left: calc(50% - 7px); top: calc(100% - 1px); border: 7px solid transparent; border-top-color: var(--label); border-bottom: 0; }
-.surf__board { position: absolute; left: 0; bottom: 0; width: var(--board); height: 28px; border-radius: 14px; background: #ffffff; box-shadow: var(--knob-shadow); transform-origin: 50% 100%; }
+.surf__bubble b { display: block; padding: 5px 0 6px; border-radius: 18px; background: var(--tag); color: var(--tag-label); text-align: center; font-family: var(--font-display); font-size: 1.375rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.surf__bubble::after { content: ""; position: absolute; left: calc(50% - 7px); top: calc(100% - 1px); border: 7px solid transparent; border-top-color: var(--tag); border-bottom: 0; }
+.surf__board { position: absolute; left: 0; bottom: 0; width: var(--board); height: 28px; border-radius: 14px; background: var(--knob); box-shadow: var(--knob-shadow); transform-origin: 50% 100%; }
 .surf__shadow { position: absolute; left: 4px; right: 4px; bottom: -5px; height: 9px; border-radius: 50%; background: radial-gradient(closest-side, rgba(58, 32, 20, 0.5), transparent); }
 .surf__input:focus-visible ~ .surf__rider .surf__board { outline: 3px solid var(--accent); outline-offset: 3px; }
 .surf__stops button { position: absolute; top: 172px; left: calc(var(--board) / 2 + var(--p) * (100% - var(--board))); width: 56px; height: 44px; margin-left: -28px; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--label-2); font-size: 0.9375rem; font-weight: 550; cursor: pointer; }
 .surf__stops button:hover { background: var(--fill); color: var(--accent-text); }
-.surf.is-locked .surf__fill { background: #8f7f76; }
-.surf.is-locked .surf__board { background: #efe7e2; }
+.surf.is-locked .surf__fill { background: var(--track-locked); }
+.surf.is-locked .surf__board { background: var(--knob-locked); }
 .surf.is-locked .surf__input, .surf.is-locked .surf__body, .surf.is-locked button { cursor: default; }
 .surf.is-locked .surf__stops { visibility: hidden; }
 
@@ -94,4 +94,4 @@
 .go:hover .go__disc { transform: scale(1.04); }
 .go:active .go__disc { transform: scale(0.88); transition-duration: 0.08s; }
 
-@media (max-width: 480px) { .plot { height: 170px; } .wallet .btn { padding: 0 14px; } }
+@media (max-width: 480px) { .plot { height: 170px; } .wallet { gap: 6px; } .wallet .btn { padding: 0 14px; } }

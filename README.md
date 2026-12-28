@@ -25,14 +25,15 @@ The dashboard is at `/dashboard.html`. Phantom only shows itself on `https://`,
 | `styles.css` | Tokens, layout, the figure's keyframes, the bubbles |
 | `app.js` | Motion loop, reveals, the four interactive sections, Scout |
 | `dashboard.html`, `.css`, `.js` | Wallet, share slider, start/stop, live graph; builds on `styles.css` |
+| `theme.js` | Light or dark: the saved choice, the photo swap, the button |
 | `feed.js` | Demo numbers for the graph. **The backend replaces this file** |
-| `assets/dunes-*.webp` | The background photo at 1280 and 2560 px wide |
+| `assets/dunes-*.webp`, `assets/night-*.webp` | The background photos at 1280 and 2560 px wide |
 
 ## Layout
 
 The photo fills the window. Each section is one solid sheet with a headline and
 something to operate. The 190 px above every sheet is where Scout stands and talks.
-Light appearance only, by request.
+Light by default; the sun/moon button in the header switches to dark.
 
 | Section | What you do | Data in `app.js` |
 | --- | --- | --- |
@@ -84,14 +85,27 @@ fills from its minimum to the knob; on a coin check the tick is the coin's own v
 Each coin has its own mark in the sprite, `c-<name>`, looked up by its name in `COINS`.
 On the chart an open ring is the buy and a solid point the exit.
 
-## The background photo
+## Light and dark
+
+`theme.js` sets `data-theme` on `<html>` before the first paint and remembers the
+choice in `slipstream.theme` (`localStorage`). Other open tabs follow. The system
+setting is not consulted. The page cross-fades with a view transition where the browser has them, and
+switches at once under `prefers-reduced-motion`.
+
+Colours live in two blocks at the top of `styles.css`, `:root` and
+`:root[data-theme="dark"]`. New colours go in both. White text sits on the `*-fill`
+colours only; `--up`, `--down` and `--accent-text` are for text.
+
+## The background photos
 
 [Sand dunes by Brad Stell](https://unsplash.com/photos/a-group-of-sand-dunes-with-mountains-in-the-background-j3MKzKzNi9c)
-on Unsplash, under the Unsplash License, stored locally.
+on Unsplash for light, [Sand dunes under a starry sky by Tim de Groot](https://unsplash.com/photos/sand-dunes-under-starry-night-sky-yNGQ830uFB4)
+for dark (`night-*.webp`, mirrored in CSS). Both under the Unsplash License, stored
+locally; only the one in use is loaded.
 
-It is 145vh tall and 106vw wide. `app.js` pans it 42vh over the length of the page
+They are 145vh tall below the window's top edge and 106vw wide. `app.js` pans them 42vh over the length of the page
 and up to 1.75vw either way with the pointer; a 28 s CSS drift runs underneath.
-To swap it, replace both files. The hero text needs a calm, light upper half.
+To swap one, replace both of its files. The hero text needs a calm, light upper half.
 
 ## Motion loop
 

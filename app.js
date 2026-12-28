@@ -338,7 +338,7 @@
    * ------------------------------------------------------------------ */
 
   var nav = byId("nav");
-  var photo = document.querySelector(".bg__photo");
+  var photos = all(".bg__photo");      /* day and night; one of them is hidden */
   var hero = { box: byId("hero-scout"), bubble: byId("hero-bubble"), button: byId("hero-fig"), fig: document.querySelector("#hero-fig .fig"), line: 0 };
   var scout = { box: byId("scout"), bubble: byId("scout-bubble"), button: byId("scout-fig"), fig: document.querySelector("#scout-fig .fig") };
   var actions = byId("scout-actions");
@@ -717,7 +717,8 @@
 
     /* Writes */
     nav.classList.toggle("is-stuck", y > 24);
-    photo.style.transform = "translate3d(" + pan.x.toFixed(2) + "px," + pan.y.toFixed(2) + "px,0)";
+    var shift = "translate3d(" + pan.x.toFixed(2) + "px," + pan.y.toFixed(2) + "px,0)";
+    photos.forEach(function (photo) { photo.style.transform = shift; });
     scout.box.style.transform = "translate3d(" + pos.x.toFixed(2) + "px," + pos.y.toFixed(2) + "px,0)";
     scout.fig.classList.toggle("is-walking", walking);
     scout.fig.style.setProperty("--lean", clamp((goal.x - pos.x) / 80, -1, 1).toFixed(2));

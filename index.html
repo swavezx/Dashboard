@@ -7,7 +7,7 @@
 <meta name="description" content="Slipstream watches new Solana pairs, runs your checks in under a second, and buys only what clears every one of them. Scout, the built-in guide, walks you through it.">
 <meta name="color-scheme" content="light">
 <script>document.documentElement.className += " js";</script>
-<link rel="preload" as="image" type="image/webp" imagesrcset="assets/dunes-1280.webp 1280w, assets/dunes-2560.webp 2560w" imagesizes="max(106vw, 218vh)">
+<script src="theme.js"></script>
 <link rel="stylesheet" href="styles.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 19.2'><g fill='%23c2603d'><rect x='3.6' width='1.6' height='3.2'/><rect x='10.8' width='1.6' height='3.2'/><rect x='1.4' y='2.6' width='13.2' height='8.2'/></g><g fill='%23a24e2f'><rect x='3.6' y='10.6' width='8.8' height='5.4'/><rect x='4.9' y='15.8' width='2.1' height='3.4'/><rect x='9' y='15.8' width='2.1' height='3.4'/></g><rect x='3.4' y='4.9' width='9.2' height='2.9' fill='%235e2a1a'/><g fill='%23ffd9c2'><rect x='4.9' y='5.6' width='1.7' height='1.5'/><rect x='9.4' y='5.6' width='1.7' height='1.5'/><rect x='7.3' y='12.4' width='1.4' height='1.4'/></g></svg>">
 </head>
@@ -17,7 +17,8 @@
 
 <div class="bg" id="bg" aria-hidden="true">
   <div class="bg__drift">
-    <img class="bg__photo" src="assets/dunes-2560.webp" srcset="assets/dunes-1280.webp 1280w, assets/dunes-2560.webp 2560w" sizes="max(106vw, 218vh)" width="2560" height="1707" alt="">
+    <img class="bg__photo bg__photo--day" loading="lazy" src="assets/dunes-2560.webp" srcset="assets/dunes-1280.webp 1280w, assets/dunes-2560.webp 2560w" sizes="max(106vw, 218vh)" width="2560" height="1707" alt="">
+    <img class="bg__photo bg__photo--night" loading="lazy" src="assets/night-2560.webp" srcset="assets/night-1280.webp 1280w, assets/night-2560.webp 2560w" sizes="max(106vw, 218vh)" width="2560" height="1700" alt="">
   </div>
 </div>
 
@@ -68,7 +69,13 @@
       <a class="nav__link" href="#safety" data-nav="safety">Safety</a>
       <a class="nav__link" href="#pricing" data-nav="pricing">Pricing</a>
     </nav>
-    <a class="btn btn--prominent btn--small nav__cta" href="dashboard.html">Start the Bot</a>
+    <div class="nav__end">
+      <a class="btn btn--prominent btn--small nav__cta" href="dashboard.html">Start the Bot</a>
+      <button class="theme" type="button" role="switch" id="theme-btn" aria-checked="false" aria-label="Dark mode" title="Light or dark">
+        <svg class="theme__sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><path d="M12 2.2v2.4M12 19.4v2.4M2.2 12h2.4M19.4 12h2.4M5.1 5.1l1.7 1.7M17.2 17.2l1.7 1.7M5.1 18.9l1.7-1.7M17.2 6.8l1.7-1.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg class="theme__moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14.6A9 9 0 0 1 9.4 3.4a9 9 0 1 0 11.2 11.2z" fill="currentColor"/></svg>
+      </button>
+    </div>
   </div>
 </header>
 
