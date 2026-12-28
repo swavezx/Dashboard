@@ -7,6 +7,7 @@
 <meta name="description" content="Slipstream watches new Solana pairs, runs your checks in under a second, and buys only what clears every one of them. Scout, the built-in guide, walks you through it.">
 <meta name="color-scheme" content="light">
 <script>document.documentElement.className += " js";</script>
+<link rel="preload" as="image" type="image/webp" imagesrcset="assets/dunes-1280.webp 1280w, assets/dunes-2560.webp 2560w" imagesizes="max(106vw, 218vh)">
 <link rel="stylesheet" href="styles.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 19.2'><g fill='%23c2603d'><rect x='3.6' width='1.6' height='3.2'/><rect x='10.8' width='1.6' height='3.2'/><rect x='1.4' y='2.6' width='13.2' height='8.2'/></g><g fill='%23a24e2f'><rect x='3.6' y='10.6' width='8.8' height='5.4'/><rect x='4.9' y='15.8' width='2.1' height='3.4'/><rect x='9' y='15.8' width='2.1' height='3.4'/></g><rect x='3.4' y='4.9' width='9.2' height='2.9' fill='%235e2a1a'/><g fill='%23ffd9c2'><rect x='4.9' y='5.6' width='1.7' height='1.5'/><rect x='9.4' y='5.6' width='1.7' height='1.5'/><rect x='7.3' y='12.4' width='1.4' height='1.4'/></g></svg>">
 </head>
@@ -14,11 +15,10 @@
 
 <a class="skip-link" href="#main">Skip to content</a>
 
-<div class="bg" aria-hidden="true">
-  <div class="bg__layer bg__layer--a" data-speed="0.24"></div>
-  <div class="bg__layer bg__layer--b" data-speed="0.14"></div>
-  <div class="bg__layer bg__layer--c" data-speed="0.32"></div>
-  <div class="bg__grid" data-speed="0.07"></div>
+<div class="bg" id="bg" aria-hidden="true">
+  <div class="bg__drift">
+    <img class="bg__photo" src="assets/dunes-2560.webp" srcset="assets/dunes-1280.webp 1280w, assets/dunes-2560.webp 2560w" sizes="max(106vw, 218vh)" width="2560" height="1707" alt="">
+  </div>
 </div>
 
 <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
@@ -59,169 +59,134 @@
 
 <main id="main">
 
-  <section class="band band--hero">
-    <div class="wrap hero">
+  <section class="hero" id="hero">
+    <div class="wrap hero__inner">
       <div class="hero__text">
-        <span class="eyebrow reveal">Memecoin trading bot &middot; Solana</span>
-        <h1 class="t-display reveal">Your rules.<br>Its reflexes.</h1>
-        <p class="t-lead reveal">Slipstream watches every new pair, runs your checks in under a second, and buys only what clears all of them. Hard gates, not a score &mdash; one failure and it walks away.</p>
-        <div class="btn-row reveal">
-          <a class="btn btn--prominent" href="#pricing" id="hero-cta">Start the Bot</a>
-          <button class="btn btn--plain" type="button" data-scout-tour>
-            Take the Tour
-            <svg class="chev" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg>
-          </button>
+        <h1 class="t-display"><span class="rise"><span>Your rules.</span></span><span class="rise"><span>Its reflexes.</span></span></h1>
+        <p class="t-lead fade-up">A Solana memecoin bot that checks every new pair in under a second and buys only what passes all your gates.</p>
+        <div class="btn-row fade-up">
+          <a class="btn btn--prominent" href="#pricing">Start the Bot</a>
+          <button class="btn btn--glass" type="button" data-scout-tour>Take the Tour <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg></button>
         </div>
       </div>
-      <div class="hero__art reveal" id="hero-stage">
-        <div class="hero__pedestal">
-          <svg class="fig fig--hero" id="fig-hero" viewBox="0 0 16 19.2" role="img" aria-label="Scout, the Slipstream guide">
+      <div class="hero__scout" id="hero-scout">
+        <div class="bubble bubble--down" id="hero-bubble"><p class="bubble__text"></p></div>
+        <button class="scout-btn" type="button" id="hero-fig" aria-label="Scout, the guide. Press to hear more.">
+        <svg class="fig" viewBox="0 0 16 19.2" aria-hidden="true">
           <g class="fig__all">
-            <rect class="fig__ear fig__ear--l" x="3.6" y="0" width="1.6" height="3.2"/>
-            <rect class="fig__ear fig__ear--r" x="10.8" y="0" width="1.6" height="3.2"/>
-            <rect class="fig__leg fig__leg--1" x="4.9" y="15.8" width="2.1" height="3.4"/>
-            <rect class="fig__leg fig__leg--2" x="9" y="15.8" width="2.1" height="3.4"/>
-            <rect class="fig__torso" x="3.6" y="10.6" width="8.8" height="5.4"/>
-            <rect class="fig__chest" x="7.3" y="12.4" width="1.4" height="1.4"/>
-            <rect class="fig__head" x="1.4" y="2.6" width="13.2" height="8.2"/>
-            <rect class="fig__visor" x="3.4" y="4.9" width="9.2" height="2.9"/>
-            <rect class="fig__eye fig__eye--l" x="4.9" y="5.6" width="1.7" height="1.5"/>
-            <rect class="fig__eye fig__eye--r" x="9.4" y="5.6" width="1.7" height="1.5"/>
+            <rect class="fig__leg fig__leg--1" x="4.9" y="15.4" width="2.1" height="3.8" rx=".5"/>
+            <rect class="fig__leg fig__leg--2" x="9" y="15.4" width="2.1" height="3.8" rx=".5"/>
+            <rect class="fig__arm fig__arm--l" x="1.9" y="11" width="1.9" height="4.3" rx=".7"/>
+            <rect class="fig__torso" x="3.6" y="10.2" width="8.8" height="5.9" rx=".7"/>
+            <rect class="fig__chest" x="7.3" y="12.6" width="1.4" height="1.4" rx=".3"/>
+            <rect class="fig__arm fig__arm--r" x="12.2" y="11" width="1.9" height="4.3" rx=".7"/>
+            <g class="fig__headgroup">
+              <rect class="fig__ear fig__ear--l" x="3.6" y="0" width="1.6" height="3.4" rx=".5"/>
+              <rect class="fig__ear fig__ear--r" x="10.8" y="0" width="1.6" height="3.4" rx=".5"/>
+              <rect class="fig__head" x="1.4" y="2.6" width="13.2" height="8.2" rx="1"/>
+              <rect class="fig__visor" x="3.1" y="4.5" width="9.8" height="3.2" rx=".7"/>
+              <g class="fig__gaze">
+                <rect class="fig__eye" x="4.9" y="5.3" width="1.7" height="1.6" rx=".3"/>
+                <rect class="fig__eye" x="9.4" y="5.3" width="1.7" height="1.6" rx=".3"/>
+              </g>
+              <rect class="fig__mouth" x="6.8" y="8.7" width="2.4" height=".9" rx=".4"/>
+            </g>
           </g>
         </svg>
-        </div>
-        <p class="t-subhead hero__caption">This is Scout. It walks the page with you and keeps a tip for every section.</p>
+        </button>
       </div>
     </div>
   </section>
 
-  <section class="band band--tint" id="decisions" aria-labelledby="decisions-title">
+  <section class="band" id="decisions" aria-labelledby="decisions-title">
     <div class="wrap">
-      <div class="band__head">
-        <span class="eyebrow reveal">Decisions</span>
-        <h2 class="t-section reveal" id="decisions-title">Five gates. One answer.</h2>
-        <p class="t-lead measure reveal">Every pair is checked against the limits you set. One failure ends it, and the reason is written down.</p>
-      </div>
-
-      <div class="log reveal" id="decision-log">
-        <div class="log__head">
-          <span class="t-headline">Decision log</span>
-          <span class="t-footnote t-secondary">Illustrative run</span>
+      <div class="sheet reveal">
+        <div class="split">
+          <div>
+            <h2 class="t-section" id="decisions-title">Five gates. One answer.</h2>
+            <p class="t-lead">Every pair is checked against your limits. One failure ends it, and the reason is written down.</p>
+          </div>
+          <div class="log" id="decision-log">
+            <p class="log__head"><span class="t-headline">BONGO/SOL</span><span class="t-footnote t-secondary">Illustrative run</span></p>
+            <ul class="log__rows">
+            <li class="gate"><span class="gate__mark"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></span><span class="gate__key">Pair age</span><span class="gate__val">4 s</span></li>
+            <li class="gate"><span class="gate__mark"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></span><span class="gate__key">Liquidity</span><span class="gate__val">$62,400 locked</span></li>
+            <li class="gate"><span class="gate__mark"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></span><span class="gate__key">Mint authority</span><span class="gate__val">Revoked</span></li>
+            <li class="gate"><span class="gate__mark"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg></span><span class="gate__key">Sell simulation</span><span class="gate__val">0.8% slippage</span></li>
+            <li class="gate gate--fail"><span class="gate__mark"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></span><span class="gate__key">Top holder</span><span class="gate__val">41%, cap is 35%</span></li>
+            </ul>
+            <p class="log__verdict"><span>Verdict</span><strong>Skipped</strong></p>
+          </div>
         </div>
-        <div class="log__rows">
-          <div class="log__row"><span class="log__key">pair</span><span class="log__val">BONGO/SOL &middot; 4s old</span></div>
-          <div class="log__row"><span class="log__key">liquidity</span><span class="log__val is-up">$62,400 locked &middot; ok</span></div>
-          <div class="log__row"><span class="log__key">mint authority</span><span class="log__val is-up">revoked &middot; ok</span></div>
-          <div class="log__row"><span class="log__key">sell simulation</span><span class="log__val is-up">0.8% slippage &middot; ok</span></div>
-          <div class="log__row"><span class="log__key">top holder</span><span class="log__val is-down">41% of supply &middot; over your 35% cap</span></div>
-        </div>
-        <p class="log__verdict"><span class="t-secondary">verdict</span><span class="log__val is-down">skipped</span></p>
-      </div>
-
-      <p class="t-subhead t-secondary measure reveal" style="text-align:center;margin-top:var(--space-4)">Four gates passed, one failed, no order sent. The trade it skips is the one that pays for the subscription.</p>
-
-      <div class="grid grid--3" style="margin-top:var(--space-7)">
-        <article class="card card--lift reveal">
-          <span class="card__icon"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bolt"/></svg></span>
-          <h3 class="t-title-3 card__title">Under a second</h3>
-          <p class="t-subhead card__body">Detection, checks, simulation and signing run in one pass on a private RPC, so the fill lands while the pair is still new.</p>
-        </article>
-        <article class="card card--lift reveal">
-          <span class="card__icon"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sliders"/></svg></span>
-          <h3 class="t-title-3 card__title">Gates, not scores</h3>
-          <p class="t-subhead card__body">Liquidity floor, mint authority, holder spread, transfer tax, slippage. Each one passes or it doesn&rsquo;t. Nothing is averaged away.</p>
-        </article>
-        <article class="card card--lift reveal">
-          <span class="card__icon"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-exit"/></svg></span>
-          <h3 class="t-title-3 card__title">Exits armed first</h3>
-          <p class="t-subhead card__body">Take-profit, trailing stop and a time limit are placed before the buy goes out, so a position is never left without a way out.</p>
-        </article>
+        <ul class="facts">
+          <li><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bolt"/></svg><span><strong>Under a second</strong>Checks, simulation and signing in one pass.</span></li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sliders"/></svg><span><strong>Gates, not scores</strong>Each one passes or it doesn&rsquo;t.</span></li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-exit"/></svg><span><strong>Exits armed first</strong>Stops are placed before the buy goes out.</span></li>
+        </ul>
       </div>
     </div>
   </section>
 
   <section class="band" id="strategy" aria-labelledby="strategy-title">
     <div class="wrap">
-      <div class="band__head">
-        <span class="eyebrow reveal">Strategy</span>
-        <h2 class="t-section reveal" id="strategy-title">Three ways to run it.</h2>
-        <p class="t-lead measure reveal">One per bot. Every value is yours to change, and the bot refuses to start while a required one is unset.</p>
-      </div>
-
-      <div class="measure stack-5">
-        <div class="reveal" style="text-align:center">
-          <div class="segmented" role="group" aria-label="Strategy" id="strategy-switch">
-            <button type="button" aria-pressed="true" data-strategy="sniper">Sniper</button>
-            <button type="button" aria-pressed="false" data-strategy="momentum">Momentum</button>
-            <button type="button" aria-pressed="false" data-strategy="exit">Exit only</button>
+      <div class="sheet reveal">
+        <div class="split">
+          <div>
+            <h2 class="t-section" id="strategy-title">Three ways to run it.</h2>
+            <p class="t-lead">Pick one per bot. Every value is yours to change.</p>
           </div>
-        </div>
-
-        <p class="t-body t-secondary reveal" id="strategy-lead" style="text-align:center;min-height:3rem">Buys inside the first blocks of a new pair, the moment every gate passes. The fastest of the three and the least forgiving.</p>
-
-        <div class="reveal">
-          <h3 class="list-header" id="strategy-params-label">Parameters</h3>
-          <ul class="list" id="strategy-params" aria-labelledby="strategy-params-label">
-            <li class="list-row"><span class="list-row__text">Max pair age at entry</span><span class="list-row__value">8 s</span></li>
-            <li class="list-row"><span class="list-row__text">Position size</span><span class="list-row__value">0.25 SOL</span></li>
-            <li class="list-row"><span class="list-row__text">Max slippage</span><span class="list-row__value">1.5 %</span></li>
-            <li class="list-row"><span class="list-row__text">Take-profit</span><span class="list-row__value">2.5 &times;</span></li>
-          </ul>
+          <div id="strategy-panel">
+            <div class="segmented" role="group" aria-label="Strategy" id="strategy-switch">
+              <span class="segmented__thumb" aria-hidden="true"></span>
+              <button type="button" aria-pressed="true" data-strategy="sniper">Sniper</button>
+              <button type="button" aria-pressed="false" data-strategy="momentum">Momentum</button>
+              <button type="button" aria-pressed="false" data-strategy="exit">Exit only</button>
+            </div>
+            <div class="swap" id="strategy-swap" aria-live="polite">
+              <p class="t-body t-secondary" id="strategy-lead">Buys in the first blocks of a new pair. The fastest of the three and the least forgiving.</p>
+              <ul class="list" id="strategy-params" aria-label="Parameters">
+                <li class="list-row"><span class="list-row__text">Max pair age at entry</span><span class="list-row__value">8 s</span></li>
+                <li class="list-row"><span class="list-row__text">Position size</span><span class="list-row__value">0.25 SOL</span></li>
+                <li class="list-row"><span class="list-row__text">Max slippage</span><span class="list-row__value">1.5 %</span></li>
+                <li class="list-row"><span class="list-row__text">Take-profit</span><span class="list-row__value">2.5 &times;</span></li>
+              </ul>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="band band--tint" id="safety" aria-labelledby="safety-title">
+  <section class="band" id="safety" aria-labelledby="safety-title">
     <div class="wrap">
-      <div class="band__head">
-        <span class="eyebrow reveal">Safety</span>
-        <h2 class="t-section reveal" id="safety-title">The limits run above the strategy.</h2>
-        <p class="t-lead measure reveal">These apply to every bot on the account. A strategy can tighten them, never loosen them, and a running bot stops when one is hit.</p>
-      </div>
-
-      <div class="grid grid--2">
-        <div class="reveal">
-          <h3 class="list-header" id="safety-checks-label">Pre-trade checks</h3>
-          <ul class="list" id="safety-checks" aria-labelledby="safety-checks-label">
+      <div class="sheet reveal">
+        <div class="split">
+          <div>
+            <h2 class="t-section" id="safety-title">Limits sit above every strategy.</h2>
+            <p class="t-lead">A bot can tighten them, never loosen them. Hit one and it stops.</p>
+            <dl class="caps">
+              <div><dt>Top holder</dt><dd>35 %</dd></div>
+              <div><dt>Daily loss</dt><dd>2 SOL</dd></div>
+              <div><dt>Open positions</dt><dd>4</dd></div>
+            </dl>
+          </div>
+          <div>
+          <ul class="list" id="safety-checks" aria-label="Pre-trade checks">
             <li class="list-row">
-              <span class="list-row__text">
-                <span class="t-body" id="sw1-label">Simulate the sell first</span>
-                <span class="t-footnote t-secondary" style="display:block">Buy and sell are simulated against the live pool before any real order.</span>
-              </span>
+              <span class="list-row__text"><span class="t-headline" id="sw1-label">Simulate the sell first</span><span class="t-footnote t-secondary">Tested on the live pool before any order.</span></span>
               <button class="switch" type="button" role="switch" aria-checked="true" aria-labelledby="sw1-label"></button>
             </li>
             <li class="list-row">
-              <span class="list-row__text">
-                <span class="t-body" id="sw2-label">Require revoked mint authority</span>
-                <span class="t-footnote t-secondary" style="display:block">Skip any pair whose deployer can still mint supply.</span>
-              </span>
+              <span class="list-row__text"><span class="t-headline" id="sw2-label">Require revoked mint</span><span class="t-footnote t-secondary">Skip pairs whose deployer can still mint.</span></span>
               <button class="switch" type="button" role="switch" aria-checked="true" aria-labelledby="sw2-label"></button>
             </li>
             <li class="list-row">
-              <span class="list-row__text">
-                <span class="t-body" id="sw3-label">Pause on RPC lag</span>
-                <span class="t-footnote t-secondary" style="display:block">Stop entering while the node is more than two slots behind.</span>
-              </span>
+              <span class="list-row__text"><span class="t-headline" id="sw3-label">Pause on RPC lag</span><span class="t-footnote t-secondary">No entries while the node is behind.</span></span>
               <button class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="sw3-label"></button>
             </li>
           </ul>
-        </div>
-
-        <div class="stack-5 reveal">
-          <div>
-            <h3 class="list-header" id="safety-caps-label">Account caps</h3>
-            <ul class="list" id="safety-caps" aria-labelledby="safety-caps-label">
-              <li class="list-row"><span class="list-row__text">Top holder share</span><span class="list-row__value">max 35 %</span></li>
-              <li class="list-row"><span class="list-row__text">Daily loss limit</span><span class="list-row__value">2 SOL</span></li>
-              <li class="list-row"><span class="list-row__text">Open positions</span><span class="list-row__value">max 4</span></li>
-            </ul>
-          </div>
-          <div class="card" id="kill-switch">
-            <h3 class="t-title-3 card__title">Stop everything</h3>
-            <p class="t-subhead card__body" style="margin-bottom:var(--space-4)">One call cancels pending orders, closes open positions at market and halts every bot. It is bound to a hotkey in the desktop app too.</p>
-            <button class="btn btn--destructive" type="button" id="kill-btn">Stop All Bots</button>
-            <p class="t-footnote t-secondary" id="kill-status" style="margin-top:var(--space-3)" role="status"></p>
+          <button class="btn btn--destructive btn--block" type="button" id="kill-btn">Stop All Bots</button>
+          <p class="t-footnote t-secondary kill-status" id="kill-status" role="status"></p>
           </div>
         </div>
       </div>
@@ -230,18 +195,15 @@
 
   <section class="band" id="pricing" aria-labelledby="pricing-title">
     <div class="wrap">
-      <div class="band__head">
-        <span class="eyebrow reveal">Pricing</span>
-        <h2 class="t-section reveal" id="pricing-title">Pay for the node, not the hype.</h2>
-        <p class="t-lead measure reveal">Monthly, cancel whenever. No fee on your trades and no share of your fills.</p>
-      </div>
-
-      <div class="grid grid--3">
-        <article class="card card--plan reveal">
-          <div>
-            <h3 class="t-title-3">Free</h3>
-            <p class="plan__price"><span class="amount">&euro;0</span><span class="t-footnote t-secondary">forever</span></p>
-          </div>
+      <div class="sheet reveal">
+        <div class="sheet__head">
+          <h2 class="t-section" id="pricing-title">Pay for the node, not the hype.</h2>
+          <p class="t-lead">Cancel whenever. No fee on your trades.</p>
+        </div>
+        <div class="plans">
+        <article class="plan reveal">
+          <h3 class="t-title-3">Free</h3>
+          <p class="plan__price"><span class="amount">&euro;0</span><span class="t-footnote t-secondary">forever</span></p>
           <ul class="t-subhead">
             <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> One bot</li>
             <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> 0.5 SOL position cap</li>
@@ -250,87 +212,72 @@
           </ul>
           <a class="btn btn--tinted btn--block" href="#top">Start Free</a>
         </article>
-
-        <article class="card card--plan reveal" id="plan-pro">
-          <div>
-            <span class="badge">Private node</span>
-            <h3 class="t-title-3" style="margin-top:var(--space-3)">Pro</h3>
-            <p class="plan__price"><span class="amount">&euro;39</span><span class="t-footnote t-secondary">per month</span></p>
-          </div>
+        <article class="plan reveal plan--main" id="plan-pro">
+          <h3 class="t-title-3">Pro</h3>
+          <p class="plan__price"><span class="amount">&euro;39</span><span class="t-footnote t-secondary">per month</span></p>
           <ul class="t-subhead">
             <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> Five bots</li>
             <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> No position cap</li>
             <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> Private RPC and signer</li>
-            <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> Replay a pair against new settings</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> Replay a pair on new settings</li>
           </ul>
           <a class="btn btn--prominent btn--block" href="#top">Start the Bot</a>
         </article>
-
-        <article class="card card--plan reveal">
-          <div>
-            <h3 class="t-title-3">Desk</h3>
-            <p class="plan__price"><span class="amount">&euro;149</span><span class="t-footnote t-secondary">per month</span></p>
-          </div>
+        <article class="plan reveal">
+          <h3 class="t-title-3">Desk</h3>
+          <p class="plan__price"><span class="amount">&euro;149</span><span class="t-footnote t-secondary">per month</span></p>
           <ul class="t-subhead">
             <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> Unlimited bots</li>
-            <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> Dedicated node, co-located signer</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> Dedicated node and signer</li>
             <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> Webhook and REST access</li>
-            <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> Named engineer on a shared channel</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg> Named engineer</li>
           </ul>
           <a class="btn btn--tinted btn--block" href="#top">Talk to Us</a>
         </article>
+        </div>
       </div>
     </div>
   </section>
 
-  <footer class="band band--tint footer">
+  <footer class="footer">
     <div class="wrap">
-      <nav class="footer__links t-subhead" aria-label="Page sections">
-        <a href="#decisions">Decisions</a>
-        <a href="#strategy">Strategy</a>
-        <a href="#safety">Safety</a>
-        <a href="#pricing">Pricing</a>
-      </nav>
-      <p class="t-footnote measure" style="margin-left:0">Slipstream places real orders with real funds. A memecoin pair can go to zero inside a single block, and a bot that is faster than you are is also faster at losing. Set the caps in Safety before you start, and size them to what you can lose.</p>
-      <p class="t-caption">Non-custodial. Keys stay in your wallet; Slipstream holds a signing delegate you can revoke at any time.</p>
+      <p class="t-footnote">Slipstream places real orders with real funds. A memecoin pair can go to zero inside a single block, and a bot that is faster than you are is also faster at losing. Set your caps before you start, and size them to what you can lose.</p>
+      <p class="t-footnote">Non-custodial: keys stay in your wallet, and you can revoke the signing delegate at any time. Scout is a scripted guide, not a live model.</p>
     </div>
   </footer>
 
 </main>
 
-<div class="scout" id="scout">
-  <section class="scout__bubble" id="scout-panel" aria-labelledby="scout-name" hidden>
-    <header class="scout__header">
-      <span>
-        <span class="scout__name" id="scout-name">Scout</span>
-        <span class="scout__role">Scripted guide &middot; not a live model</span>
-      </span>
-      <span class="spacer"></span>
-      <button class="scout__icon-btn" type="button" id="scout-close" aria-label="Close Scout">
-        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg>
-      </button>
-    </header>
-    <div class="scout__log" id="scout-log"></div>
-    <div class="scout__chips" id="scout-chips"></div>
-  </section>
+<div class="spot" id="spot" aria-hidden="true"></div>
 
-  <button class="scout__avatar" type="button" id="scout-toggle" aria-expanded="false" aria-controls="scout-panel" hidden>
-    <svg class="fig fig--chip" id="fig-chip" viewBox="0 0 16 19.2" aria-hidden="true">
+<div class="scout" id="scout">
+  <section class="bubble bubble--right" id="scout-bubble" aria-label="Scout" tabindex="-1" hidden>
+    <button class="bubble__close" type="button" id="scout-close" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></button>
+    <p class="bubble__text"></p>
+    <div class="bubble__foot" id="scout-actions"></div>
+  </section>
+  <button class="scout-btn" type="button" id="scout-fig" aria-label="Ask Scout" aria-expanded="false" aria-controls="scout-bubble">
+        <svg class="fig" viewBox="0 0 16 19.2" aria-hidden="true">
           <g class="fig__all">
-            <rect class="fig__ear fig__ear--l" x="3.6" y="0" width="1.6" height="3.2"/>
-            <rect class="fig__ear fig__ear--r" x="10.8" y="0" width="1.6" height="3.2"/>
-            <rect class="fig__leg fig__leg--1" x="4.9" y="15.8" width="2.1" height="3.4"/>
-            <rect class="fig__leg fig__leg--2" x="9" y="15.8" width="2.1" height="3.4"/>
-            <rect class="fig__torso" x="3.6" y="10.6" width="8.8" height="5.4"/>
-            <rect class="fig__chest" x="7.3" y="12.4" width="1.4" height="1.4"/>
-            <rect class="fig__head" x="1.4" y="2.6" width="13.2" height="8.2"/>
-            <rect class="fig__visor" x="3.4" y="4.9" width="9.2" height="2.9"/>
-            <rect class="fig__eye fig__eye--l" x="4.9" y="5.6" width="1.7" height="1.5"/>
-            <rect class="fig__eye fig__eye--r" x="9.4" y="5.6" width="1.7" height="1.5"/>
+            <rect class="fig__leg fig__leg--1" x="4.9" y="15.4" width="2.1" height="3.8" rx=".5"/>
+            <rect class="fig__leg fig__leg--2" x="9" y="15.4" width="2.1" height="3.8" rx=".5"/>
+            <rect class="fig__arm fig__arm--l" x="1.9" y="11" width="1.9" height="4.3" rx=".7"/>
+            <rect class="fig__torso" x="3.6" y="10.2" width="8.8" height="5.9" rx=".7"/>
+            <rect class="fig__chest" x="7.3" y="12.6" width="1.4" height="1.4" rx=".3"/>
+            <rect class="fig__arm fig__arm--r" x="12.2" y="11" width="1.9" height="4.3" rx=".7"/>
+            <g class="fig__headgroup">
+              <rect class="fig__ear fig__ear--l" x="3.6" y="0" width="1.6" height="3.4" rx=".5"/>
+              <rect class="fig__ear fig__ear--r" x="10.8" y="0" width="1.6" height="3.4" rx=".5"/>
+              <rect class="fig__head" x="1.4" y="2.6" width="13.2" height="8.2" rx="1"/>
+              <rect class="fig__visor" x="3.1" y="4.5" width="9.8" height="3.2" rx=".7"/>
+              <g class="fig__gaze">
+                <rect class="fig__eye" x="4.9" y="5.3" width="1.7" height="1.6" rx=".3"/>
+                <rect class="fig__eye" x="9.4" y="5.3" width="1.7" height="1.6" rx=".3"/>
+              </g>
+              <rect class="fig__mouth" x="6.8" y="8.7" width="2.4" height=".9" rx=".4"/>
+            </g>
           </g>
         </svg>
-    <span class="scout__badge" id="scout-badge" aria-hidden="true"></span>
-    <span class="visually-hidden">Ask Scout</span>
   </button>
 </div>
 

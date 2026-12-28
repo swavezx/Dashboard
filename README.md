@@ -1,11 +1,10 @@
 # Slipstream
 
-Landing page for a memecoin trading bot, with Scout: a small scripted guide that
-walks the page with you and hands over a tip per section.
+Landing page for a memecoin trading bot, with Scout: a small animated guide who
+talks in speech bubbles and walks you from section to section.
 
-Plain HTML, CSS and JavaScript. No build step, no framework, no network requests
-at runtime; the fonts are the system stacks and every graphic is inline SVG or a
-CSS gradient.
+Plain HTML, CSS and JavaScript. No build step, no framework, no third-party
+requests at runtime.
 
 ## Run it
 
@@ -20,68 +19,52 @@ Then open <http://localhost:8080>. Opening `index.html` straight off disk works 
 
 | File | What it holds |
 | --- | --- |
-| `index.html` | Markup, the icon sprite, the inline Scout figure, the background layers |
-| `styles.css` | Tokens, type scale, components, the figure's animation, the parallax layers |
-| `app.js` | Parallax, scroll spy, reveals, the strategy control, the switches, Scout |
+| `index.html` | Markup, the icon sprite, the two inline Scout figures |
+| `styles.css` | Tokens, layout, the figure's keyframes, the bubbles |
+| `app.js` | Motion loop, reveals, strategy control, switches, Scout |
+| `assets/dunes-*.webp` | The background photo at 1280 and 2560 px wide |
 
-About 65 KB over three requests, uncompressed.
+## Layout
 
-## Design basis
+The photo fills the window. Each section is one solid sheet on top of it, so text
+never sits on the picture outside the hero. Light appearance only, by request.
 
-Built against the Apple Human Interface Guidelines through the `apple-design`
-skill. Light appearance only, by request: the page does not follow the system
-dark setting.
+## The background photo
 
-Every text pair was verified with the skill's own contrast script, and against
-the worst case over the background art, meaning all three colour blooms and the
-grid overlapping at full strength under the weakest band:
+[Sand dunes by Brad Stell](https://unsplash.com/photos/a-group-of-sand-dunes-with-mountains-in-the-background-j3MKzKzNi9c)
+on Unsplash, under the Unsplash License, stored locally.
 
-| Pair | Ratio |
-| --- | --- |
-| `--label` on the grouped background | 18.82:1 |
-| `--label-2` on a cell | 5.97:1 |
-| `--label-2` at the worst point of the art | 4.90:1 |
-| `--accent-text` on a cell | 6.88:1 |
-| `--accent-text` at the worst point of the art | 5.32:1 |
-| White on `--accent-fill` | 5.41:1 |
-| White on `--red-fill` | 4.55:1 |
+It is 145vh tall and 106vw wide. `app.js` pans it 42vh over the length of the page
+and up to 1.75vw either way with the pointer; a 28 s CSS drift runs underneath.
+To swap it, replace both files. The hero text needs a calm, light upper half.
 
-`--label-2` sits at 0.80 alpha rather than Apple's 0.73 for exactly that reason:
-at 0.73 it measured 4.23:1 over the art, under the 4.5:1 floor.
+## Motion loop
 
-## The background
-
-A fixed layer behind everything, built from CSS only: three soft radial blooms
-at 0.12, 0.10 and 0.07 alpha, and a 64 px grid at 0.045 alpha masked to fade out.
-`app.js` moves each at its own fraction of the scroll offset, 0.24, 0.14, 0.32
-and 0.07, so they separate as you go down the page. The content bands sit over it
-at 0.82 and 0.88 alpha, which is what lets the movement read through them.
-
-Under `prefers-reduced-motion` the layers stop moving. Under
-`prefers-reduced-transparency` the whole layer is removed and the bands go solid.
+One `requestAnimationFrame` loop in `app.js` eases the photo, Scout, his eyes and
+the tour spotlight. Easing is time-based, so it runs at the same speed at 60 and
+180 Hz, and the loop stops when nothing is moving.
 
 ## Scout
 
-Drawn for this page on a 16 x 19.2 pixel grid: two ears, a visor across the head
-with a light in each eye, a darker torso with a chest light, two legs. The same
-markup is inlined twice, once at hero size and once as the avatar in the corner.
+Everything he does is a class on `.fig`:
 
-| Class on `.fig` | What moves |
+| Class | What moves |
 | --- | --- |
-| idle | `fig-bob` 3.6 s on the whole body, `fig-blink` 5.4 s on the eyes, `fig-pulse` 2.8 s on the chest light |
-| `is-walking` | bob drops to 0.5 s, the legs alternate on `fig-step-a` and `fig-step-b` |
-| `is-talking` | bob at 1.4 s, the ears tilt on `fig-ear`, the chest light speeds to 1 s |
-| `is-looking-left` / `is-looking-right` | the eyes shift 0.45 units toward the thing being pointed at |
+| idle | breathes, nods, blinks, twitches an ear; eyes follow the pointer |
+| `is-talking` | mouth, head and one arm |
+| `is-waving` | right arm |
+| `is-walking` | legs and arms swing, body leans toward `--lean` |
+| `is-hopping` | squash, jump, land |
 
-The hero figure stands on a pool of light with a contact shadow that breathes on
-the same 3.6 s cycle as the bob.
+- **Tour:** four stops in `TOUR`. He walks to the highlighted panel and stands on
+  its edge. Escape or the close button ends it.
+- **Tips:** one per section in `TIPS`, offered once on windows 900 px and wider.
+  Closing a tip stops the automatic ones for good (`slipstream.scout.muted` in
+  `localStorage`); pressing Scout still gives one.
+- Every line is written into `app.js`. Nothing is generated.
 
-Scout speaks in a bubble anchored bottom right, with a tail pointing down at the
-avatar below it. Lines type in two characters per 14 ms tick; clicking the log
-renders everything pending at once. Every line is also mirrored into an
-`aria-live` region. The tour spotlights four targets in turn and scrolls each
-into view. Nothing Scout says is generated: the lines are written into `app.js`,
-and the panel says so in its own header.
+Under `prefers-reduced-motion` the photo holds still and Scout changes place
+without walking.
 
 ## Not wired up yet
 
@@ -89,4 +72,3 @@ and the panel says so in its own header.
 - The switches, the segmented control and Stop All Bots change the page only.
 - The decision log is labelled illustrative. No performance figure appears anywhere
   on the page, and none should be added without a real record behind it.
-- The footer links point at sections of this page.
