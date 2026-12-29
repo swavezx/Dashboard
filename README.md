@@ -61,6 +61,10 @@ Coins and price curve are invented and labelled as such on the page.
   the tab closed, for example through Telegram, have to come from the backend.
 - **Scout:** cheers or shakes his head at a sale, shivers from 70 % of the loss limit,
   sags when it is reached, sleeps after 45 s without a trade, click or key.
+- **Stopping:** the session stays on screen, with its positions, until the backend
+  confirms the stop. If it refuses or does not answer within 30 s, the page says so,
+  offers "Try Again" (there and on the button) and unlocks "Sell Now"; a late confirmation still ends the session.
+  The loss limit triggers the stop once; further tries are up to the user.
 - **Session:** the graph starts at zero with every start and keeps the last session
   after a stop. A reload clears it.
 
@@ -77,11 +81,14 @@ Replace `feed.js`. It must define `window.SlipstreamFeed`:
     // on.positions([{ id, name, cost, value }])   always the full list, SOL
     // on.error("text shown to the user")          the next on.point clears it
     // on.stopped(reason, pnl)                     the backend ended the session;
-    //                                             reason: "limit" or a sentence to show
+    //                                             reason: "limit" or a sentence to show;
+    //                                             the page does not call stop() after it
     return {
-      sell(id) {},   // promise; reject if the sale failed. Then send the new positions
+      sell(id) {},   // promise; reject if the sale failed. Then send the new positions;
+                     // a coin still on the list was sold in part and can be sold again
       stop() {}      // sell everything, end the session. Promise of { pnl } after the
-                     // last sale; reject if it could not be confirmed
+                     // last sale; reject if it could not be confirmed.
+                     // Can be called again, also while an earlier call is still open
     };
   }
 }

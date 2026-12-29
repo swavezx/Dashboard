@@ -150,7 +150,9 @@
 .go.is-on { --tone: #d02c20; }
 .go.is-on .go__sign { opacity: 0; transform: scale(0.5); }
 .go.is-on .off { opacity: 1; transform: none; }
-.go:hover .go__disc { transform: scale(1.04); }
-.go:active .go__disc { transform: scale(0.88); transition-duration: 0.08s; }
+.go[aria-disabled="true"] { cursor: default; }
+.go[aria-disabled="true"] .go__ring { opacity: 0.6; }
+.go:not([aria-disabled="true"]):hover .go__disc { transform: scale(1.04); }
+.go:not([aria-disabled="true"]):active .go__disc { transform: scale(0.88); transition-duration: 0.08s; }
 
 @media (max-width: 480px) { .plot { height: 170px; } .wallet { gap: 6px; } .wallet .btn { padding: 0 14px; } }

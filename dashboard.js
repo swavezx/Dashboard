@@ -12,6 +12,9 @@
   var WIN_MARKS = [10, 25, 50, 100, 200, 500];   /* percent of the stake, one alert each */
   var NERVOUS_AT = 0.7;                          /* share of the loss limit */
   var SLEEP_AFTER = 45000;
+  var STOP_WAIT = 30000;                         /* then the page offers another try */
+
+  var STOP_FAILED = "The stop was not confirmed. The bot may still be trading.";
 
   var feed = window.SlipstreamFeed;
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -40,8 +43,15 @@
     try { return localStorage.getItem(key) === "1"; } catch (e) { return false; }
   }
 
-  /* One message line under the header. Actions: [{ label, run }] or [{ label, href }]. */
+  /* One message line under the header. Actions: [{ label, run }] or [{ label, href }].
+   * Clearing it brings back what still holds: a stop that is open or unconfirmed. */
   function note(text, actions) {
+    if (!text && session && session.failed) {
+      text = STOP_FAILED;
+      actions = [{ label: "Try Again", run: function () { stopBot(); } }];
+    } else if (!text && session && session.stopping && session.reason === "limit") {
+      text = "Loss limit reached. Selling everything\u2026";
+    }
     byId("note").hidden = !text;
     byId("note-text").textContent = text || "";
     var box = byId("note-actions");
@@ -303,11 +313,13 @@
   }
 
   function paintShare() {
-    var amount = stake();
+    /* The wallet can change while the old session is still stopping. */
+    var amount = session ? session.stake : stake();
+    var balance = session ? session.balance : wallet.balance;
     if (!sayTimer) tag(percent() + "%");
     paintLimit();
     var text = "Connect a wallet to see the amount.";
-    if (amount !== null) text = sol(amount, 3) + " of " + sol(wallet.balance, 3) + " SOL";
+    if (amount !== null) text = sol(amount, 3) + " of " + sol(balance, 3) + " SOL";
     else if (connected()) text = "Loading your balance\u2026";
     if (session) text += ", locked while running";
     setText(byId("share-sum"), text);
@@ -501,7 +513,9 @@
 
   function paintBot() {
     botBtn.classList.toggle("is-on", !!session);
-    byId("bot-label").textContent = session ? "Stop Bot" : "Start Bot";
+    var stopping = !!session && session.stopping;
+    byId("bot-label").textContent = stopping ? "Stopping\u2026" : session && session.failed ? "Try Again" : session ? "Stop Bot" : "Start Bot";
+    botBtn.setAttribute("aria-disabled", String(stopping));
     byId("plot").classList.toggle("is-live", !!session && !session.lost);
     surf.classList.toggle("is-locked", !!session);
     shareInput.disabled = !!session;
@@ -524,7 +538,8 @@
       return;
     }
     note("");
-    var mine = { start: Date.now(), end: 0, stake: stake(), limit: stake() * Number(limitInput.value) / 100, pnl: 0, points: null, lost: false, handle: null, won: 0 };
+    var mine = { start: Date.now(), end: 0, stake: stake(), balance: wallet.balance, limit: stake() * Number(limitInput.value) / 100, pnl: 0, points: null, lost: false, handle: null, won: 0,
+      stopping: false, failed: false, reason: "", tries: 0, limitHit: false };
     mine.points = [{ t: mine.start, pnl: 0 }];
     var before = last;
     session = last = mine;
@@ -546,15 +561,16 @@
           if (session !== mine || mine.lost) return;
           mine.lost = true;
           message = message || "The connection to the bot was lost. The graph is paused.";
-          note(message);
+          if (!mine.failed) note(message);
           alertUser("Connection lost", message);
           paintBot();
         },
-        /* The backend ended the session itself: reason "limit" or a sentence to show. */
+        /* The backend ended the session itself, so there is nothing left to stop.
+         * reason: "limit" or a sentence to show. */
         stopped: function (reason, pnl) {
           if (session !== mine) return;
           if (typeof pnl === "number" && isFinite(pnl)) mine.pnl = pnl;
-          stopBot(reason || "The bot stopped.");
+          endSession(mine, mine.reason || reason || "The bot stopped.");
         }
       });
     } catch (error) {
@@ -579,7 +595,9 @@
   /* The page watches the limit too, so a slow backend is not the only guard. */
   function watchSession(mine) {
     paintNerves();
-    if (mine.pnl <= -mine.limit) { stopBot("limit"); return; }
+    if (mine.stopping) return;
+    /* Once per session: after a failed stop the next try is up to the user. */
+    if (mine.pnl <= -mine.limit && !mine.limitHit) { mine.limitHit = true; stopBot("limit"); return; }
     var gain = mine.pnl / mine.stake * 100;
     var mark = WIN_MARKS.filter(function (m) { return gain >= m; }).pop() || 0;
     if (mark <= mine.won) return;
@@ -589,38 +607,68 @@
     alertUser("Up " + mark + "%", signed(mine.pnl, 4) + " SOL this session.");
   }
 
-  /* reason: nothing when the user stopped it, "limit", or a sentence to show. */
+  /* Asks the backend to stop. The session stays on screen until that is confirmed;
+   * if it is not, the user can try again. reason: "limit", or nothing for the user. */
   function stopBot(reason) {
-    var done = session;
-    session = null;
-    var ending = null;
-    try { ending = done.handle && done.handle.stop(); } catch (error) { ending = Promise.reject(error); }
-    /* Selling what was still open can move the result once more. */
+    var mine = session;
+    if (!mine || mine.stopping) return;
+    var retry = mine.failed;
+    var attempt = ++mine.tries;
+    mine.stopping = true;
+    mine.failed = false;
+    mine.reason = reason || mine.reason;
+    if (retry || reason) note("");
+    if (reason === "limit") { act("is-down", 3200); say("Enough!"); }
+    stir();
+    byId("live").textContent = "Stopping the bot";
+    paintStopping();
+
+    var timeout = setTimeout(failed, STOP_WAIT);
+    function failed() {
+      clearTimeout(timeout);
+      if (session !== mine || !mine.stopping || attempt !== mine.tries) return;
+      mine.stopping = false;
+      mine.failed = true;
+      note("");
+      alertUser("Stop not confirmed", "The bot may still be trading.");
+      paintStopping();
+    }
+    var ending;
+    try { ending = mine.handle.stop(); } catch (error) { ending = Promise.reject(error); }
+    /* A late confirmation counts too, even after the wait was given up. */
     Promise.resolve(ending).then(function (answer) {
-      if (answer && typeof answer.pnl === "number" && isFinite(answer.pnl)) done.pnl = answer.pnl;
-      if (last === done) paintSession();
-      if (reason !== "limit") return;
-      var news = "The bot stopped at " + signed(done.pnl, 4) + " SOL.";
-      if (last === done && !session) note("Loss limit reached. " + news);
-      alertUser("Loss limit reached", news);
-    }).catch(function () {
-      note("The bot did not confirm the stop. Check your wallet for open positions.");
-      alertUser("Stop not confirmed", "Check your wallet for open positions.");
-    });
+      clearTimeout(timeout);
+      /* Selling what was still open can move the result once more. */
+      if (answer && typeof answer.pnl === "number" && isFinite(answer.pnl)) mine.pnl = answer.pnl;
+      if (session === mine) endSession(mine, mine.reason);
+      else if (last === mine) paintSession();
+    }, failed);
+  }
+
+  function paintStopping() {
+    paintBot();
+    Object.keys(held).forEach(function (id) { paintSell(held[id]); });
+  }
+
+  /* The bot has stopped for certain. reason: empty when the user stopped it,
+   * "limit", or a sentence to show. */
+  function endSession(done, reason) {
+    session = null;
+    done.end = Date.now();
+    clearInterval(clockTimer);
     paintHeld([]);
     paintNerves();
     stir();
-    done.end = Date.now();
-    clearInterval(clockTimer);
-    if (done.lost) note("");
-    byId("live").textContent = "Bot stopped. " + signed(done.pnl, 4) + " SOL";
+    var result = signed(done.pnl, 4) + " SOL";
+    byId("live").textContent = "Bot stopped. " + result;
     if (reason === "limit") {
-      act("is-down", 3200);
-      say("Enough!");
-      note("Loss limit reached. Selling everything\u2026");
+      if (!done.limitHit) { act("is-down", 3200); say("Enough!"); }
+      note("Loss limit reached. The bot stopped at " + result + ".");
+      alertUser("Loss limit reached", "The bot stopped at " + result + ".");
     } else {
       act(done.pnl < 0 ? "is-refusing" : "is-cheering", done.pnl < 0 ? 1000 : 1100);
       if (reason) { note(reason); alertUser("The bot stopped", reason); }
+      else if (done.lost || done.failed) note("");
     }
     paintBot();
     paintSession();
@@ -672,11 +720,11 @@
     sell.addEventListener("click", function () { sellNow(position.id); });
     row.append(text, sell);
     heldList.appendChild(row);
-    return { data: position, row: row, gain: gain, sell: sell, selling: false };
+    return { data: position, row: row, gain: gain, sell: sell, selling: false, sold: false };
   }
 
   function paintSell(item) {
-    item.sell.disabled = item.selling;
+    item.sell.disabled = item.selling || (!!session && session.stopping);
     setText(item.sell, item.selling ? "Selling\u2026" : "Sell Now");
   }
 
@@ -687,6 +735,8 @@
       still[position.id] = true;
       var item = held[position.id] || (held[position.id] = makeRow(position));
       item.data = position;
+      /* Still listed after its sale: only a part was sold, the rest can go too. */
+      if (item.sold) item.selling = item.sold = false;
       var gain = signed(gainOf(position), 1);
       setText(item.gain, gain + "%, " + signed(position.value - position.cost, 3) + " SOL");
       item.gain.classList.toggle("is-up", gain.charAt(0) === "+");
@@ -707,20 +757,28 @@
   function sellNow(id) {
     var mine = session;
     var item = held[id];
-    if (!mine || !item || item.selling) return;
+    if (!mine || !item || item.selling || mine.stopping) return;
     /* A row just vanished and this one slid under the pointer: not meant. */
     if (performance.now() - heldMovedAt < 500) return;
+    var cost = item.data.cost;
     item.selling = true;
     paintSell(item);
     var sale;
     try { sale = mine.handle.sell(id); } catch (error) { sale = Promise.reject(error); }
     Promise.resolve(sale).then(function () {
-      if (session === mine && !mine.lost) note("");
+      if (session !== mine) return;
+      if (!mine.lost) note("");
+      if (held[id] !== item) return;
+      /* The list may come before or after this answer. Until it shows the sale, the
+       * button stays locked so that nothing is sold twice. */
+      if (item.data.cost !== cost) item.selling = false;
+      else item.sold = true;
+      paintSell(item);
     }).catch(function () {
       if (session !== mine || held[id] !== item) return;
       item.selling = false;
       paintSell(item);
-      note(item.data.name + " could not be sold. Try again.");
+      if (!mine.stopping) note(item.data.name + " could not be sold. Try again.");
     });
   }
 
