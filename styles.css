@@ -340,28 +340,10 @@ button { font: inherit; color: inherit; }
 
 /* ---------- Coin check ---------- */
 .coinside { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-5); }
-.coin { perspective: 600px; cursor: pointer; }
-.coin__face {
-  position: relative;
-  display: grid; place-items: center;
-  width: clamp(120px, 13vw, 156px); aspect-ratio: 1;
-  border-radius: 50%;
-  background: linear-gradient(155deg, hsl(var(--hue, 24) 78% 80%), hsl(var(--hue, 24) 52% 50%));
-  box-shadow: 0 14px 28px -10px hsl(var(--hue, 24) 45% 28% / 0.5);
-  color: hsl(var(--hue, 24) 58% 24%);
-  --cut: hsl(var(--hue, 24) 68% 70%);
-}
-/* The field sits lower than the rim, so its light runs the other way. */
-.coin__face::before { content: ""; position: absolute; inset: 7%; border-radius: 50%; background: linear-gradient(155deg, hsl(var(--hue, 24) 56% 60%), hsl(var(--hue, 24) 74% 74%)); }
-.coin__face svg { position: relative; width: 56%; }
-/* Edge-on at the halfway point, which is when app.js swaps the mark. */
-.coin__face.is-flipping { animation: coin-flip 0.52s linear; }
-@keyframes coin-flip {
-  0% { transform: none; animation-timing-function: ease-in; }
-  49.9% { transform: translateY(-14px) rotateY(90deg); }
-  50% { transform: translateY(-14px) rotateY(-90deg); animation-timing-function: ease-out; }
-  100% { transform: none; }
-}
+/* Drawn by coin.js. The canvas is 1.24 times as wide as the coin, for its tilt and edge. */
+.coin { position: relative; width: clamp(148px, 16vw, 196px); aspect-ratio: 1; cursor: pointer; }
+.coin canvas { position: absolute; inset: -12%; width: 124%; height: 124%; pointer-events: none; }
+.coin::before { content: ""; position: absolute; left: 4%; right: 4%; bottom: -9%; height: 20%; border-radius: 50%; background: radial-gradient(closest-side, rgba(40, 20, 12, 0.46), transparent); opacity: calc(1 - var(--lift, 0) * 0.55); transform: scale(calc(1 - var(--lift, 0) * 0.22)); }
 
 .gate { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 0 var(--space-3); padding: 9px 0; }
 .gate .range {

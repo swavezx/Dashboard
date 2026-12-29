@@ -64,11 +64,11 @@
    * ------------------------------------------------------------------ */
 
   var COINS = [
-    { name: "BONGO", hue: 24, mint: true, sell: true, liquidity: 62, holder: 41 },
-    { name: "NOODLO", hue: 48, mint: true, sell: true, liquidity: 120, holder: 9 },
-    { name: "FROGLO", hue: 130, mint: false, sell: true, liquidity: 90, holder: 22 },
-    { name: "OINKO", hue: 345, mint: true, sell: true, liquidity: 15, holder: 28 },
-    { name: "ZONKO", hue: 265, mint: true, sell: false, liquidity: 75, holder: 18 }
+    { name: "BONGO", mint: true, sell: true, liquidity: 62, holder: 41 },
+    { name: "NOODLO", mint: true, sell: true, liquidity: 120, holder: 9 },
+    { name: "FROGLO", mint: false, sell: true, liquidity: 90, holder: 22 },
+    { name: "OINKO", mint: true, sell: true, liquidity: 15, holder: 28 },
+    { name: "ZONKO", mint: true, sell: false, liquidity: 75, holder: 18 }
   ];
   var REASONS = {
     mint: "They can print more. Nope!",
@@ -78,7 +78,7 @@
   };
 
   var coinPanel = byId("decision-log");
-  var coinFace = byId("coin-face");
+  var coinStage = window.SlipstreamCoin.stage(byId("coin"));
   var limitLiquidity = byId("limit-liquidity");
   var limitHolder = byId("limit-holder");
   var coinIndex = 0;
@@ -126,12 +126,11 @@
   function nextCoin() {
     coinIndex = (coinIndex + 1) % COINS.length;
     coinPanel.classList.add("is-checking");
-    play(coinFace, "is-flipping", 520);
+    coinStage.show(COINS[coinIndex].name);
+    coinStage.prepare(COINS[(coinIndex + 1) % COINS.length].name);
     clearTimeout(coinTimer);
     coinTimer = setTimeout(function () {
       var coin = COINS[coinIndex];
-      byId("coin-glyph").setAttribute("href", "#c-" + coin.name.toLowerCase());
-      coinFace.style.setProperty("--hue", coin.hue);
       byId("coin-name").textContent = coin.name;
       var failed = judgeCoin();
       coinPasses = !failed;
@@ -156,6 +155,8 @@
   limitLiquidity.addEventListener("input", limitMoved);
   limitHolder.addEventListener("input", limitMoved);
   coinPasses = !judgeCoin();
+  coinStage.show(COINS[0].name);
+  coinStage.prepare(COINS[1].name);
 
   /* ------------------------------------------------------------------ *
    * Strategy chart: one made-up curve, three entries, a movable exit

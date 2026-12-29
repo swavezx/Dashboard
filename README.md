@@ -25,6 +25,7 @@ The dashboard is at `/dashboard.html`. Phantom only shows itself on `https://`,
 | `styles.css` | Tokens, layout, the figure's keyframes, the bubbles |
 | `app.js` | Motion loop, reveals, the four interactive sections, Scout |
 | `dashboard.html`, `.css`, `.js` | Wallet, share slider, start/stop, live graph; builds on `styles.css` |
+| `coin.js` | The coins on both pages: relief, metal and enamel lit in WebGL, the 3D flip |
 | `theme.js` | Light or dark: the saved choice, the photo swap, the button |
 | `feed.js` | Demo numbers for the graph. **The backend replaces this file** |
 | `assets/dunes-*.webp`, `assets/night-*.webp` | The background photos at 1280 and 2560 px wide |
@@ -101,7 +102,9 @@ principles, listed with their counterpart above that code. Under
 
 Sliders and switches share one 38 x 24 px knob (`--knob-w`, `--knob-h`). A slider
 fills from its minimum to the knob; on a coin check the tick is the coin's own value.
-Each coin has its own mark in the sprite, `c-<name>`, looked up by its name in `COINS`.
+Coins are looked up by name in `COINS` in `coin.js`: metal, enamel, mark. An unknown name
+gets a gold coin with its first letter. They redraw only while they move; without WebGL 2
+a flat version is shown.
 On the chart an open ring is the buy and a solid point the exit.
 
 ## Light and dark

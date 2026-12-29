@@ -61,12 +61,12 @@
 #held-empty { margin-top: var(--space-2); }
 .held__scroll { margin-top: var(--space-2); }
 /* On wide windows the list scrolls instead of making the graph's row taller. */
-@media (min-width: 900px) { .held__scroll { flex: 1 1 0; min-height: 0; overflow: hidden auto; } }
-.held__row { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); padding: 10px 0; animation: held-in 0.45s var(--ease-out); }
+@media (min-width: 900px) { .held__scroll { flex: 1 1 0; min-height: 0; overflow: hidden auto; scrollbar-width: thin; } }
+.held__row { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 0; animation: held-in 0.45s var(--ease-out); }
 .held__row + .held__row { border-top: 1px solid var(--separator); }
-.held__disc { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: hsl(var(--hue) 62% 74%); color: hsl(var(--hue) 60% 20%); font-weight: 650; }
+.held__coin { display: block; width: 42px; height: 42px; }
 .held__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.held__gain { font-variant-numeric: tabular-nums; }
+.held__gain { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .held__gain.is-up { color: var(--up); }
 .held__gain.is-down { color: var(--down); }
 .held .btn { min-width: 96px; min-height: 44px; padding: 0 12px; }
