@@ -292,7 +292,7 @@ button { font: inherit; color: inherit; }
 .hero__scout { align-self: center; display: flex; flex-direction: column; align-items: center; gap: 22px; }
 .hero__scout { transition: opacity 0.35s var(--ease-std), visibility 0s; }
 .hero__scout.is-away { opacity: 0; visibility: hidden; transition-delay: 0s, 0.35s; }
-.hero__scout .fig { width: clamp(112px, 12.5vw, 176px); }
+.hero__scout .fig { width: 144px; width: round(clamp(108px, 12.5vw, 180px), 12px); }  /* 12 pixels wide */
 @media (min-width: 860px) {
   .hero__scout { position: absolute; right: clamp(16px, 4vw, 32px); bottom: 11vh; }
 }
@@ -455,79 +455,71 @@ button { font: inherit; color: inherit; }
 .footer p + p { margin-top: var(--space-3); }
 
 /* ---------- The figure ----------
- * Scout: one rounded body, two horns, two eyes, stubby arms and feet. Everything he
- * does is a class on the <svg>. app.js sets --gx and --gy (where the face points, -1 to
- * 1) and --flip (1 heads left, -1 right). Origins are in the drawing's 48 x 52 units. */
+ * Scout is pixel art: 12 x 13 pixels, each 4 units of the drawing. Everything he does is
+ * a class on the <svg>, played in frames: step-end timing, and only moves by whole pixels,
+ * never a rotation. The head (fig__top) slides over the lower half (fig__low).
+ * app.js sets --gx and --gy (where he looks, -1 to 1) and --flip (1 heads left, -1 right). */
 .fig { width: 100%; height: auto; overflow: visible; }
-.fig * { transform-box: view-box; }
+.fig * { transform-box: view-box; animation-timing-function: step-end; }
 .fig__body { fill: var(--fig-body); }
 .fig__arm, .fig__foot { fill: var(--fig-limb); }
-.fig__gaze { fill: var(--fig-eye); transform: translate(calc(var(--gx, 0) * 3px), calc(var(--gy, 0) * 2px)); }
+.fig__gaze { fill: var(--fig-eye); transform: translate(round(clamp(-4px, var(--gx, 0) * 5px, 4px), 4px), round(clamp(-4px, var(--gy, 0) * 4px, 4px), 4px)); }
+.fig__gaze--mouth { transform: translateX(round(clamp(-4px, var(--gx, 0) * 5px, 4px), 4px)); }
+.fig__eyes { transform-origin: 24px 24px; animation: fig-blink 4.6s step-end infinite; }
+.fig__mouth { transform-origin: 24px 36px; }
+.fig__top { animation: fig-breathe 1.6s step-end infinite; }
 
-.fig__all { transform-origin: 24px 52px; }
-.fig__core { transform-origin: 24px 47px; animation: fig-breathe 3.6s var(--ease-std) infinite; }
-.fig__eyes { transform-origin: 24px 25px; animation: fig-blink 5.4s linear infinite; }
-.fig__mouth { transform-origin: 24px 35px; }
-.fig__arm--l { transform-origin: 6px 29px; }
-.fig__arm--r { transform-origin: 42px 29px; }
-@keyframes fig-breathe { 0%, 100% { transform: none; } 50% { transform: scale(1.025, 0.965); } }
-@keyframes fig-blink { 0%, 93%, 100% { transform: scaleY(1); } 95.5%, 96.5% { transform: scaleY(0.1); } }
+@keyframes fig-breathe { 0%, 100% { transform: none; } 50% { transform: translateY(4px); } }
+@keyframes fig-blink { 0%, 97%, 100% { transform: none; } 93% { transform: scaleY(0.5); } }
 
 /* talking, greeting */
-.fig.is-talking .fig__mouth { animation: fig-talk 0.28s var(--ease-std) infinite alternate; }
-@keyframes fig-talk { from { transform: scale(0.8, 0.8); } to { transform: scale(0.9, 2.3); } }
-.fig.is-waving .fig__arm--r { animation: fig-wave 1.9s var(--ease-std); }
-@keyframes fig-wave { 0%, 100% { transform: none; } 20%, 50%, 80% { transform: rotate(-150deg); } 35%, 65% { transform: rotate(-105deg); } }
+.fig.is-talking .fig__mouth { animation: fig-talk 0.28s step-end infinite; }
+@keyframes fig-talk { 0%, 100% { transform: none; } 50% { transform: scaleY(2); } }
+.fig.is-waving .fig__arm--r { animation: fig-wave 1.9s step-end; }
+@keyframes fig-wave { 0%, 100% { transform: none; } 8% { transform: translateY(-8px); } 16%, 48%, 80% { transform: translateY(-20px); } 32%, 64% { transform: translateY(-12px); } 92% { transform: translateY(-8px); } }
 
-/* waddling: rocks from one foot to the other */
-.fig.is-walking .fig__all { animation: fig-waddle 0.44s var(--ease-std) infinite; }
-.fig.is-walking .fig__foot { animation: fig-step 0.44s var(--ease-std) infinite; }
-.fig.is-walking .fig__foot--r { animation-delay: -0.22s; }
-@keyframes fig-waddle { 0%, 100% { transform: rotate(calc(var(--flip, 1) * -4deg - 6deg)); } 50% { transform: rotate(calc(var(--flip, 1) * -4deg + 6deg)); } }
-@keyframes fig-step { 0%, 50%, 100% { transform: none; } 25% { transform: translateY(-4px); } }
+/* walking: two frames, the head one pixel ahead */
+.fig.is-walking .fig__top { animation: fig-lead 0.36s step-end infinite; }
+.fig.is-walking .fig__foot, .fig.is-walking .fig__arm { animation: fig-step 0.36s step-end infinite; }
+.fig.is-walking .fig__foot--r, .fig.is-walking .fig__arm--l { animation-delay: -0.18s; }
+@keyframes fig-lead { 0%, 100% { transform: translateX(calc(var(--flip, 1) * -4px)); } 50% { transform: translate(calc(var(--flip, 1) * -4px), 4px); } }
+@keyframes fig-step { 0%, 100% { transform: none; } 50% { transform: translateY(-4px); } }
 
-/* pressed: one springy jump; pleased: two, with the arms up */
-.fig.is-hopping .fig__all { animation: fig-jump 0.75s; }
-.fig.is-cheering .fig__all { animation: fig-jump 0.55s 2; }
-.fig.is-cheering .fig__arm--l { animation: fig-up-l 1.1s var(--ease-std); }
-.fig.is-cheering .fig__arm--r { animation: fig-up-r 1.1s var(--ease-std); }
-@keyframes fig-jump {
-  0% { transform: none; animation-timing-function: ease-out; }
-  20% { transform: scale(1.14, 0.8); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
-  50% { transform: translateY(-11px) scale(0.94, 1.08); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
-  78% { transform: scale(1.1, 0.87); animation-timing-function: ease-out; }
-  100% { transform: none; }
-}
-@keyframes fig-up-l { 0%, 100% { transform: none; } 15%, 85% { transform: rotate(155deg); } }
-@keyframes fig-up-r { 0%, 100% { transform: none; } 15%, 85% { transform: rotate(-155deg); } }
+/* pressed: one jump; pleased: two, with the arms up */
+.fig.is-hopping .fig__all { animation: fig-jump 0.75s step-end; }
+.fig.is-hopping .fig__top { animation: fig-crouch 0.75s step-end; }
+.fig.is-cheering .fig__all { animation: fig-jump 0.55s step-end 2; }
+.fig.is-cheering .fig__top { animation: fig-crouch 0.55s step-end 2; }
+.fig.is-cheering .fig__arm { animation: fig-arms-up 1.1s step-end; }
+.fig.is-cheering .fig__mouth { transform: scaleY(2); }
+@keyframes fig-jump { 0%, 82%, 100% { transform: none; } 20%, 72% { transform: translateY(-4px); } 30%, 62% { transform: translateY(-8px); } 40% { transform: translateY(-12px); } }
+@keyframes fig-crouch { 0%, 82% { transform: translateY(8px); } 20%, 92%, 100% { transform: none; } }
+@keyframes fig-arms-up { 0%, 100% { transform: none; } 8%, 92% { transform: translateY(-8px); } 16% { transform: translateY(-16px); } }
 
-/* not pleased: shakes his whole self, eyes narrow */
-.fig.is-refusing .fig__core { animation: fig-shake 1s var(--ease-std); }
-.fig.is-refusing .fig__eyes { animation: none; transform: scaleY(0.45); }
-@keyframes fig-shake { 0%, 100% { transform: none; } 15%, 45%, 75% { transform: translateX(-2.5px) rotate(-4deg); } 30%, 60%, 90% { transform: translateX(2.5px) rotate(4deg); } }
+/* not pleased: shakes, eyes narrow */
+.fig.is-refusing .fig__all { animation: fig-shake 1s step-end; }
+.fig.is-refusing .fig__eyes { animation: none; transform: scaleY(0.5); }
+@keyframes fig-shake { 0%, 24%, 48%, 72% { transform: translateX(-4px); } 12%, 36%, 60%, 84% { transform: translateX(4px); } 96%, 100% { transform: none; } }
 
-/* switched off: sags flat, then springs back up */
-.fig.is-down .fig__all { animation: fig-sag 3.2s; }
-.fig.is-down .fig__eyes { animation: none; transform: scaleY(0.12); }
-@keyframes fig-sag {
-  0% { transform: none; animation-timing-function: ease-in; }
-  16% { transform: scale(1.3, 0.34); }
-  23% { transform: scale(1.22, 0.44); }
-  30%, 78% { transform: scale(1.28, 0.38); animation-timing-function: ease-out; }
-  88% { transform: scale(0.88, 1.15); }
-  95% { transform: scale(1.04, 0.96); }
-  100% { transform: none; }
-}
+/* switched off: the head sinks to the ground pixel by pixel, then pops back up */
+.fig.is-down .fig__top { animation: fig-sink 3.2s step-end; }
+.fig.is-down .fig__low { animation: fig-tuck 3.2s step-end; }
+.fig.is-down .fig__arm { animation: fig-drop 3.2s step-end; }
+.fig.is-down .fig__gaze { transform: none; }
+.fig.is-down .fig__eyes { animation: none; transform: scaleY(0.5); }
+@keyframes fig-sink { 0% { transform: translateY(4px); } 4% { transform: translateY(8px); } 8% { transform: translateY(12px); } 12% { transform: translateY(16px); } 16% { transform: translateY(24px); } 80% { transform: translateY(12px); } 84% { transform: translateY(-4px); } 90%, 100% { transform: none; } }
+@keyframes fig-tuck { 0%, 80%, 100% { opacity: 1; } 16% { opacity: 0; } }
+@keyframes fig-drop { 0%, 84%, 100% { transform: none; } 8%, 80% { transform: translateY(4px); } 16% { transform: translateY(12px); } }
 
-/* picked up: dangles, arms up, feet kick */
-.fig.is-held .fig__all { transform-origin: 24px 4px; animation: fig-dangle 0.7s var(--ease-std) infinite alternate; }
-.fig.is-held .fig__arm--l { transform: rotate(145deg); }
-.fig.is-held .fig__arm--r { transform: rotate(-145deg); }
-.fig.is-held .fig__foot { animation: fig-kick 0.16s linear infinite alternate; }
-.fig.is-held .fig__foot--r { animation-direction: alternate-reverse; }
-.fig.is-held .fig__mouth { transform: scale(0.8, 2.6); }
-@keyframes fig-dangle { from { transform: rotate(-11deg); } to { transform: rotate(11deg); } }
-@keyframes fig-kick { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
+/* picked up: stretches by a pixel, arms up, feet kick */
+.fig.is-held .fig__all { animation: fig-dangle 0.8s step-end infinite; }
+.fig.is-held .fig__top { animation: none; transform: translateY(-4px); }
+.fig.is-held .fig__arm { transform: translateY(-16px); }
+.fig.is-held .fig__foot { animation: fig-kick 0.28s step-end infinite; }
+.fig.is-held .fig__foot--r { animation-delay: -0.14s; }
+.fig.is-held .fig__mouth { transform: scaleY(2); }
+@keyframes fig-dangle { 0%, 100% { transform: translateX(-4px); } 25%, 75% { transform: none; } 50% { transform: translateX(4px); } }
+@keyframes fig-kick { 0%, 100% { transform: translateY(4px); } 50% { transform: translateY(-4px); } }
 
 .scout-btn { position: relative; display: block; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .scout-btn::after {

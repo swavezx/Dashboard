@@ -98,7 +98,7 @@
 .surf__input::-moz-range-thumb { width: var(--board); height: 48px; border: 0; }
 .surf__rider { position: absolute; left: 0; top: 0; width: var(--board); height: 168px; pointer-events: none; will-change: transform; }
 .surf__lift { position: absolute; inset: 0; }
-.surf__body { position: absolute; left: -4px; bottom: 25px; width: 64px; transform-origin: 50% 100%; pointer-events: auto; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.surf__body { position: absolute; left: -2px; bottom: 26px; width: 60px; transform-origin: 50% 100%; pointer-events: auto; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .surf__body:active { cursor: grabbing; }
 .surf__bubble { position: absolute; left: 50%; bottom: calc(100% + 10px); width: 240px; margin-left: -120px; display: flex; justify-content: center; pointer-events: none; transform-origin: 50% calc(100% + 8px); }
 .surf__bubble b { display: block; min-width: 76px; padding: 5px 12px 6px; white-space: nowrap; border-radius: 18px; background: var(--tag); color: var(--tag-label); text-align: center; font-family: var(--font-display); font-size: 1.375rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
@@ -113,22 +113,20 @@
 .surf.is-locked .surf__input, .surf.is-locked .surf__body, .surf.is-locked button { cursor: default; }
 .surf.is-locked .surf__stops { visibility: hidden; }
 
-/* Arms out for balance while the thumb travels; mouth open past half. */
-.surf .fig__arm { transition: transform 0.3s var(--ease-pop); }
-.surf .is-walking .fig__arm--l { transform: rotate(80deg); }
-.surf .is-walking .fig__arm--r { transform: rotate(-80deg); }
-.surf .is-walking .fig__all, .surf .is-walking .fig__foot { animation: none; }
-.surf.is-bold .fig__mouth { transform: scale(0.8, 1.8); }
+/* Arms up for balance while the thumb travels; mouth open past half. */
+.surf .is-walking .fig__arm { animation: none; transform: translateY(-8px); }
+.surf .is-walking .fig__foot { animation: none; }
+.surf.is-bold .fig__mouth { transform: scaleY(2); }
 
 /* Close to the loss limit: shivers, sweats, looks around. */
-.surf__drop { position: absolute; left: 53px; top: 14px; width: 8px; height: 11px; border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%; background: #5fb4ea; opacity: 0; }
-.surf.is-nervous .surf__drop { opacity: 1; animation: drop-run 1.3s ease-in infinite; }
-.surf.is-nervous .fig { animation: fig-shiver 0.13s linear infinite alternate; }
-.surf.is-nervous .fig__gaze { animation: fig-dart 1.6s var(--ease-std) infinite; }
-.surf.is-nervous .fig__mouth { animation: none; transform: scale(0.8, 2.2); }
+.surf__drop { position: absolute; left: 60px; top: 10px; width: 5px; height: 10px; background: #5fb4ea; opacity: 0; }
+.surf.is-nervous .surf__drop { opacity: 1; animation: drop-run 1.3s steps(6) infinite; }
+.surf.is-nervous .fig { animation: fig-shiver 0.16s step-end infinite; }
+.surf.is-nervous .fig__gaze { animation: fig-dart 1.6s step-end infinite; }
+.surf.is-nervous .fig__mouth { animation: none; transform: scaleY(2); }
 @keyframes drop-run { 0% { opacity: 0; transform: none; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(30px); } }
-@keyframes fig-shiver { from { transform: translateX(-0.8px); } to { transform: translateX(0.8px); } }
-@keyframes fig-dart { 0%, 40% { transform: translate(-1.6px, 0.2px); } 50%, 90% { transform: translate(1.6px, 0.2px); } }
+@keyframes fig-shiver { 0%, 100% { transform: translateX(-1px); } 50% { transform: translateX(1px); } }
+@keyframes fig-dart { 0%, 100% { transform: translateX(-4px); } 50% { transform: translateX(4px); } }
 /* Nothing going on: nods off. */
 .surf__zzz { position: absolute; left: 68px; top: 0; opacity: 0; color: var(--label-2); font-weight: 650; }
 .surf__zzz i { position: absolute; font-style: normal; line-height: 1; }
@@ -139,8 +137,8 @@
 .surf.is-asleep .surf__zzz i { animation: zzz 3s var(--ease-std) infinite; }
 .surf.is-asleep .surf__zzz i:nth-child(2) { animation-delay: 0.4s; }
 .surf.is-asleep .surf__zzz i:nth-child(3) { animation-delay: 0.8s; }
-.surf.is-asleep .fig__eyes { animation: none; transform: scaleY(0.12); }
-.surf.is-asleep .fig__core { animation-duration: 6.5s; }
+.surf.is-asleep .fig__eyes { animation: none; transform: scaleY(0.5); }
+.surf.is-asleep .fig__top { animation-duration: 4.5s; }
 @keyframes zzz { 0%, 100% { opacity: 0; transform: translateY(5px); } 50% { opacity: 1; transform: none; } }
 
 /* ---------- Start and stop: the landing page's stop button with a second state ---------- */

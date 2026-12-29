@@ -134,22 +134,23 @@ the tour spotlight. Easing is time-based, so it runs at the same speed at 60 and
 
 ## Scout
 
-A small invented creature in a few flat shapes: one rounded dark blue body with two
-horns, two eyes, stubby arms and feet. Everything he does is a class on `.fig`:
+A small invented creature in pixel art, 12 x 13 pixels: dark blue body with two horns,
+two eyes, stubby arms and feet. Everything he does is a class on `.fig`, played in
+frames (`step-end`) and in whole pixels (4 units of the drawing), never rotated:
 
 | Class | What moves |
 | --- | --- |
-| idle | breathes and blinks; the face follows the pointer |
+| idle | head bobs one pixel, blinks; the face follows the pointer |
 | `is-talking` / `is-waving` | mouth / one arm |
-| `is-walking` | waddles from foot to foot |
+| `is-walking` | two-frame walk, head one pixel ahead |
 | `is-hopping` / `is-cheering` | one jump / two jumps with both arms up |
 | `is-refusing` | shakes, eyes narrow |
-| `is-down` | sags flat, then springs back up |
-| `is-held` | dangles, arms up, feet kick |
+| `is-down` | head sinks to the ground, then pops back up |
+| `is-held` | stretches, arms up, feet kick |
 
 `--flip` tells him which way he is heading. His colours are the three `--fig-*` tokens.
-The drawing is inlined three times (twice in `index.html`, once in `dashboard.html`):
-change all three together.
+Keep his width a multiple of 12px so that the pixels stay sharp. The drawing is inlined
+three times (twice in `index.html`, once in `dashboard.html`): change all three together.
 
 - **Place:** he stands on the sheet you are looking at and walks after the
   pointer. Once its edge has scrolled away he waits in the bottom right corner.
