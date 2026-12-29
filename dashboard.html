@@ -9,7 +9,7 @@
 <script src="theme.js"></script>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="dashboard.css">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 50'><g fill='%23274a9c'><path d='M38 21c7 1 12-1 13.5-8l4 1.2C56 24 49 33 39 37z'/><path d='M53.5 15.5C47 15 43 11 43 4.5c5.5-.2 9 2.3 10.7 6C56 7.5 59.5 5.5 63.5 6.5 63 12.5 59 16 53.5 15.5z'/><path d='M3 28C3 16.5 12.5 10 24 10c12.5 0 21 8 21 17.5C45 37 36 43 24 43 11 43 3 38 3 28z'/></g><path d='M3.6 31.5C12 35.5 29 36 42.5 33.5 39 39.7 32.5 43 24 43c-10.8 0-18.6-3.7-20.4-11.5z' fill='%23b3cdf4'/><circle cx='13' cy='24' r='5.5' fill='white'/><circle cx='13' cy='24' r='3.2' fill='%230b1530'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M32 54C19 54 11 46 11 35.5 11 25 18.5 19.5 24.5 14.5 28.5 11.2 29.5 7 26.5 3 34.5 2.5 41 7 41.5 14 47.5 18.5 53 25 53 35.5 53 46 45 54 32 54z' fill='%23274a9c'/><path d='M15 45c1 6 .5 9.5-3.5 13 6 0 10.5-2.5 12.5-8zM25 50c.5 6 2.5 9.5 6.5 13 4.5-3 7-7 7.5-13zM49 45c-1 6-.5 9.5 3.5 13-6 0-10.5-2.5-12.5-8z' fill='%23274a9c'/><g fill='%23d9f3ff'><circle cx='23.5' cy='30' r='6.5'/><circle cx='40.5' cy='30' r='6.5'/><circle cx='32' cy='18.5' r='4'/></g><g fill='%230b1530'><circle cx='23.5' cy='30' r='3.3'/><circle cx='40.5' cy='30' r='3.3'/><circle cx='32' cy='18.5' r='2'/></g><path d='M4 43A28 8 0 0 0 60 43' fill='none' stroke='%237fb0ff' stroke-width='4' stroke-linecap='round'/></svg>">
 </head>
 <body>
 
@@ -89,22 +89,25 @@
               <div class="surf__bubble" id="surf-bubble"><b id="surf-value">10%</b></div>
               <span class="surf__drop"></span>
               <span class="surf__zzz"><i>z</i><i>z</i><i>z</i></span>
-              <svg class="fig" viewBox="0 0 64 50" aria-hidden="true">
-          <g class="fig__turn"><g class="fig__all">
-            <g class="fig__spout"><path d="M22 10C22 5 19 2 15 3M22 10c0-5 3-8 7-7M22 10V1"/><circle cx="13" cy="6" r="1.1"/><circle cx="31" cy="6" r="1.1"/></g>
-            <g class="fig__tail">
-              <path class="fig__body" d="M38 21c7 1 12-1 13.5-8l4 1.2C56 24 49 33 39 37z"/>
-              <path class="fig__fluke" d="M53.5 15.5C47 15 43 11 43 4.5c5.5-.2 9 2.3 10.7 6C56 7.5 59.5 5.5 63.5 6.5 63 12.5 59 16 53.5 15.5z"/>
+              <svg class="fig" viewBox="0 0 64 64" aria-hidden="true">
+          <g class="fig__all">
+            <path class="fig__ring" d="M5 43A27 6.5 0 0 1 59 43"/>
+            <g class="fig__core">
+              <path class="fig__wisp" d="M15 45c1 6 .5 9.5-3.5 13 6 0 10.5-2.5 12.5-8z"/>
+              <path class="fig__wisp" d="M25 50c.5 6 2.5 9.5 6.5 13 4.5-3 7-7 7.5-13z"/>
+              <path class="fig__wisp" d="M49 45c-1 6-.5 9.5 3.5 13-6 0-10.5-2.5-12.5-8z"/>
+              <path class="fig__body" d="M32 54C19 54 11 46 11 35.5 11 25 18.5 19.5 24.5 14.5 28.5 11.2 29.5 7 26.5 3 34.5 2.5 41 7 41.5 14 47.5 18.5 53 25 53 35.5 53 46 45 54 32 54z"/>
+              <path class="fig__sheen" d="M15 40c1.5 8 8 12 17 12s15.5-4 17-12c-3.5 5-9 7.5-17 7.5S18.5 45 15 40z"/>
+              <g class="fig__stars"><circle cx="19" cy="24" r=".9"/><circle cx="45.5" cy="22.5" r="1.1"/><circle cx="37" cy="9.5" r=".9"/><circle cx="41" cy="41.5" r=".8"/><circle cx="22" cy="42" r="1"/></g>
+              <g class="fig__eyes"><circle class="fig__eye" cx="24" cy="30" r="5.3"/><circle class="fig__eye" cx="40" cy="30" r="5.3"/><circle class="fig__eye" cx="32" cy="19.5" r="3.3"/>
+                <g class="fig__gaze"><circle cx="24" cy="30" r="3.7"/><circle cx="40" cy="30" r="3.7"/><circle cx="32" cy="19.5" r="2.1"/><g class="fig__glint"><circle cx="22.7" cy="28.5" r="1.3"/><circle cx="38.7" cy="28.5" r="1.3"/><circle cx="31.3" cy="18.7" r=".7"/></g></g></g>
+              <path class="fig__mouth" d="M27.5 37.5c3 1 6 1 9 0-.8 4.5-8.2 4.5-9 0z"/>
             </g>
-            <path class="fig__body" d="M3 28C3 16.5 12.5 10 24 10c12.5 0 21 8 21 17.5C45 37 36 43 24 43 11 43 3 38 3 28z"/>
-            <ellipse class="fig__joint" cx="43" cy="27.5" rx="4" ry="5.5"/>
-            <path class="fig__belly" d="M3.6 31.5C12 35.5 29 36 42.5 33.5 39 39.7 32.5 43 24 43c-10.8 0-18.6-3.7-20.4-11.5z"/>
-            <path class="fig__pleats" d="M20 36.5c.3 2.2 1 4 2 5.5M27 36.3c.2 2 .8 3.7 1.6 5M34 35.6c.1 1.4.4 2.6 1 3.7"/>
-            <ellipse class="fig__cheek" cx="20.5" cy="29.5" rx="2.6" ry="1.5"/>
-            <path class="fig__mouth" d="M5.5 31c3 .8 6.5 1.2 10 1.2C14.5 36.5 7 36.5 5.5 31z"/>
-            <g class="fig__eye"><circle cx="13" cy="24" r="4.6" fill="#fff"/><g class="fig__gaze"><circle class="fig__pupil" cx="13" cy="24" r="2.9"/><circle cx="12" cy="22.9" r="1" fill="#fff"/></g></g>
-            <path class="fig__fin" d="M25 30c6.5.3 11 5.5 11 14-7 0-12.5-4.5-13-11 0-2 .8-3 2-3z"/>
-          </g></g>
+            <path class="fig__ring" d="M5 43A27 6.5 0 0 0 59 43"/>
+            <g class="fig__moon-x"><circle class="fig__moon" cx="32" cy="43" r="2.5"/></g>
+            <circle class="fig__hand fig__hand--l" cx="5.5" cy="32" r="3.9"/>
+            <circle class="fig__hand fig__hand--r" cx="58.5" cy="32" r="3.9"/>
+          </g>
         </svg>
             </div>
             <span class="surf__board" id="surf-board"></span>

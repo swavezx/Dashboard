@@ -59,8 +59,8 @@ Coins and price curve are invented and labelled as such on the page.
   a lost connection and a stop by the backend, only while the tab is open but not in
   focus. Android Chrome needs a service worker for this and is told so. Alerts with
   the tab closed, for example through Telegram, have to come from the backend.
-- **Scout:** cheers or turns away at a sale, shivers from 70 % of the loss limit,
-  turns belly up when it is reached, sleeps after 45 s without a trade, click or key.
+- **Scout:** cheers or crosses his hands at a sale, shivers from 70 % of the loss limit,
+  melts when it is reached, sleeps after 45 s without a trade, click or key.
 - **Session:** the graph starts at zero with every start and keeps the last session
   after a stop. A reload clears it.
 
@@ -134,28 +134,29 @@ the tour spotlight. Easing is time-based, so it runs at the same speed at 60 and
 
 ## Scout
 
-A small dark blue whale who swims through the air. Everything he does is a class on
-`.fig`:
+An invented star spirit: a dark blue drop of night sky with a curl on top, wisps for
+legs, three eyes, two loose hands and a ring with a small moon. Everything he does is
+a class on `.fig`:
 
 | Class | What moves |
 | --- | --- |
-| idle | floats, tail and fluke sway one after the other, fin paddles, blinks; the eye follows the pointer |
-| `is-talking` | mouth and fin |
-| `is-waving` | raises the fin, small puff of water |
-| `is-swimming` | fast tail beat through the whole body |
-| `is-hopping` | one looping |
-| `is-cheering` / `is-refusing` | leaps twice and spouts / turns away to both sides |
-| `is-down` | drifts belly up, then rights himself |
-| `is-held` | hangs by the tail and flaps |
+| idle | floats, wisps sway, ring tilts, moon orbits, stars twinkle, blinks; the eyes follow the pointer |
+| `is-talking` | mouth, hands and stars |
+| `is-waving` | one hand sails up and waves |
+| `is-gliding` | leans in, wisps and hands trail behind |
+| `is-hopping` | vanishes and pops back |
+| `is-cheering` / `is-refusing` | bounces, ring whirls, stars flare / squints and crosses his hands |
+| `is-down` | melts into a puddle, then pulls himself together |
+| `is-held` | stretches like dough and flails |
 
-`--flip` turns him to the side he is looking or heading. His colours are the `--fig-*`
-tokens; the dark appearance adds a light outline. The drawing is inlined three times
-(twice in `index.html`, once in `dashboard.html`): change all three together.
+`--flip` tells him which way he is heading. His colours are the `--fig-*` tokens; the
+dark appearance adds a light outline. The drawing is inlined three times (twice in
+`index.html`, once in `dashboard.html`): change all three together.
 
-- **Place:** he hovers over the sheet you are looking at and swims after the
+- **Place:** he hovers over the sheet you are looking at and glides after the
   pointer. Once its edge has scrolled away he waits in the bottom right corner.
 - **Reactions:** `react(text, mood)` is the one entry point for controls.
-- **Carrying:** drag him anywhere; he swims back.
+- **Carrying:** drag him anywhere; he floats back.
 - **Tour:** four stops in `TOUR`, each a small task. Doing it moves on, as does
   Next. Escape or the close button ends it.
 - **Tips:** one per section in `TIPS`, offered once. Closing a bubble mutes tips
@@ -164,7 +165,7 @@ tokens; the dark appearance adds a light outline. The drawing is inlined three t
 - Every line is written into `app.js`. Nothing is generated.
 
 Under `prefers-reduced-motion` the photo holds still and Scout changes place
-without swimming.
+without gliding.
 
 ## Not wired up yet
 

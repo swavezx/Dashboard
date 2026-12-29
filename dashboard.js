@@ -184,7 +184,7 @@
    *   follow through, overlap body leans late, the number later still
    *   timing                  longer jumps take longer, a bigger share is heavier
    *   exaggeration            the number grows with the share
-   *   secondary action        tail beats while moving, mouth opens past half
+   *   secondary action        wisps and hands trail while moving, mouth opens past half
    *   straight ahead / poses  dragging is simulated, the four stops are poses
    *   staging, solidity, appeal: one moving thing, a shadow that stays on the
    *   ground, and Scout himself
@@ -287,7 +287,7 @@
     }
     placeRider(y);
     var speed = Math.abs(ride.v);
-    surfFig.classList.toggle("is-swimming", !!jump || speed > 60);
+    surfFig.classList.toggle("is-gliding", !!jump || speed > 60);
     if (speed > 60) surfFig.style.setProperty("--flip", ride.v < 0 ? 1 : -1);
     var rest = pressed ? 0.12 : 0;
     var still = !jump && speed < 0.5 && Math.abs(goalX() - ride.x) < 0.1 &&
