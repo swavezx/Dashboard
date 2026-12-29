@@ -32,7 +32,7 @@ The dashboard is at `/dashboard.html`. Phantom only shows itself on `https://`,
 ## Layout
 
 The photo fills the window. Each section is one solid sheet with a headline and
-something to operate. The 190 px above every sheet is where Scout floats and talks.
+something to operate. The 190 px above every sheet is where Scout stands and talks.
 Light by default; the sun/moon button in the header switches to dark.
 
 | Section | What you do | Data in `app.js` |
@@ -59,8 +59,8 @@ Coins and price curve are invented and labelled as such on the page.
   a lost connection and a stop by the backend, only while the tab is open but not in
   focus. Android Chrome needs a service worker for this and is told so. Alerts with
   the tab closed, for example through Telegram, have to come from the backend.
-- **Scout:** cheers or crosses his hands at a sale, shivers from 70 % of the loss limit,
-  melts when it is reached, sleeps after 45 s without a trade, click or key.
+- **Scout:** cheers or shakes his head at a sale, shivers from 70 % of the loss limit,
+  sags when it is reached, sleeps after 45 s without a trade, click or key.
 - **Session:** the graph starts at zero with every start and keeps the last session
   after a stop. A reload clears it.
 
@@ -134,29 +134,27 @@ the tour spotlight. Easing is time-based, so it runs at the same speed at 60 and
 
 ## Scout
 
-An invented star spirit: a dark blue drop of night sky with a curl on top, wisps for
-legs, three eyes, two loose hands and a ring with a small moon. Everything he does is
-a class on `.fig`:
+A small invented creature in a few flat shapes: one rounded dark blue body with two
+horns, two eyes, stubby arms and feet. Everything he does is a class on `.fig`:
 
 | Class | What moves |
 | --- | --- |
-| idle | floats, wisps sway, ring tilts, moon orbits, stars twinkle, blinks; the eyes follow the pointer |
-| `is-talking` | mouth, hands and stars |
-| `is-waving` | one hand sails up and waves |
-| `is-gliding` | leans in, wisps and hands trail behind |
-| `is-hopping` | vanishes and pops back |
-| `is-cheering` / `is-refusing` | bounces, ring whirls, stars flare / squints and crosses his hands |
-| `is-down` | melts into a puddle, then pulls himself together |
-| `is-held` | stretches like dough and flails |
+| idle | breathes and blinks; the face follows the pointer |
+| `is-talking` / `is-waving` | mouth / one arm |
+| `is-walking` | waddles from foot to foot |
+| `is-hopping` / `is-cheering` | one jump / two jumps with both arms up |
+| `is-refusing` | shakes, eyes narrow |
+| `is-down` | sags flat, then springs back up |
+| `is-held` | dangles, arms up, feet kick |
 
-`--flip` tells him which way he is heading. His colours are the `--fig-*` tokens; the
-dark appearance adds a light outline. The drawing is inlined three times (twice in
-`index.html`, once in `dashboard.html`): change all three together.
+`--flip` tells him which way he is heading. His colours are the three `--fig-*` tokens.
+The drawing is inlined three times (twice in `index.html`, once in `dashboard.html`):
+change all three together.
 
-- **Place:** he hovers over the sheet you are looking at and glides after the
+- **Place:** he stands on the sheet you are looking at and walks after the
   pointer. Once its edge has scrolled away he waits in the bottom right corner.
 - **Reactions:** `react(text, mood)` is the one entry point for controls.
-- **Carrying:** drag him anywhere; he floats back.
+- **Carrying:** drag him anywhere; he walks back.
 - **Tour:** four stops in `TOUR`, each a small task. Doing it moves on, as does
   Next. Escape or the close button ends it.
 - **Tips:** one per section in `TIPS`, offered once. Closing a bubble mutes tips
@@ -165,7 +163,7 @@ dark appearance adds a light outline. The drawing is inlined three times (twice 
 - Every line is written into `app.js`. Nothing is generated.
 
 Under `prefers-reduced-motion` the photo holds still and Scout changes place
-without gliding.
+without walking.
 
 ## Not wired up yet
 

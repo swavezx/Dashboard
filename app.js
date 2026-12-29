@@ -449,7 +449,7 @@
     }, 700);
   }
 
-  /* The sheet edge Scout hovers over, if there is room above it. */
+  /* The sheet edge Scout stands on, if there is room above it. */
   function perch() {
     var sheet = section && document.querySelector("#" + section + " .sheet");
     if (!sheet) return null;
@@ -538,7 +538,7 @@
     else hideBubble();
   });
 
-  /* Pick him up and put him anywhere; he floats back by himself. */
+  /* Pick him up and put him anywhere; he walks back by himself. */
   var held = null;
   var dragged = false;
   var heldCount = 0;
@@ -625,7 +625,7 @@
     moving = true;
   }
 
-  /* Where Scout belongs right now, and what he is hovering over there. */
+  /* Where Scout belongs right now, and what he is standing on there. */
   function scoutGoal() {
     var w = scout.box.offsetWidth;
     var h = scout.box.offsetHeight;
@@ -671,7 +671,7 @@
     ease(pan, "y", still ? 0 : -progress * vh * 0.42, 5, dt);
     ease(pan, "x", still ? 0 : (0.5 - pointer.x / vw) * vw * 0.035, 3, dt);
 
-    /* Scout. While he hovers over something he moves with it instead of chasing it. */
+    /* Scout. While he stands on something he moves with it instead of chasing it. */
     if (held && held.up) {
       ease(pos, "x", held.x - held.dx, 22, dt);
       ease(pos, "y", held.y - held.dy, 22, dt);
@@ -692,7 +692,7 @@
       ease(pos, "y", goal.y, 4.5, dt);
     }
     var speed = Math.hypot(pos.x - fromX, pos.y - fromY) / dt;
-    var gliding = !still && speed > 45;
+    var walking = !still && speed > 45;
 
     /* Spotlight: travels with the page, then eases to the next target. */
     if (rect) {
@@ -709,7 +709,7 @@
       var head = heads[i];
       var gx = clamp((pointer.x - head.left - head.width / 2) / 320, -1, 1);
       var gy = clamp((pointer.y - head.top - head.height * 0.3) / 320, -1, 1);
-      if (i === 1 && gliding) gx = Math.sign(goal.x - pos.x);
+      if (i === 1 && walking) gx = Math.sign(goal.x - pos.x);
       else if (i === 1 && rect) { gx = -0.8; gy = 0.8; }
       ease(g, "x", still ? 0 : gx, 9, dt);
       ease(g, "y", still ? 0 : gy, 9, dt);
@@ -720,7 +720,7 @@
     var shift = "translate3d(" + pan.x.toFixed(2) + "px," + pan.y.toFixed(2) + "px,0)";
     photos.forEach(function (photo) { photo.style.transform = shift; });
     scout.box.style.transform = "translate3d(" + pos.x.toFixed(2) + "px," + pos.y.toFixed(2) + "px,0)";
-    scout.fig.classList.toggle("is-gliding", gliding);
+    scout.fig.classList.toggle("is-walking", walking);
     if (spotRect) {
       spot.style.transform = "translate3d(" + spotRect.x.toFixed(2) + "px," + spotRect.y.toFixed(2) + "px,0)";
       spot.style.width = spotRect.w.toFixed(2) + "px";
@@ -728,7 +728,7 @@
     }
     gaze.forEach(function (g) {
       g.fig.style.setProperty("--gx", g.x.toFixed(3));
-      /* Which way he leans and trails when he moves. */
+      /* Which way he leans when he moves. */
       if (Math.abs(g.x) > 0.22) g.flip = g.x < 0 ? 1 : -1;
       g.fig.style.setProperty("--flip", g.flip);
       g.fig.style.setProperty("--gy", g.y.toFixed(3));
