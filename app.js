@@ -78,7 +78,6 @@
   };
 
   var coinPanel = byId("decision-log");
-  var coinStage = window.SlipstreamCoin.stage(byId("coin"));
   var limitLiquidity = byId("limit-liquidity");
   var limitHolder = byId("limit-holder");
   var coinIndex = 0;
@@ -126,8 +125,6 @@
   function nextCoin() {
     coinIndex = (coinIndex + 1) % COINS.length;
     coinPanel.classList.add("is-checking");
-    coinStage.show(COINS[coinIndex].name);
-    coinStage.prepare(COINS[(coinIndex + 1) % COINS.length].name);
     clearTimeout(coinTimer);
     coinTimer = setTimeout(function () {
       var coin = COINS[coinIndex];
@@ -150,13 +147,10 @@
     }, 350);
   }
 
-  byId("coin").addEventListener("click", nextCoin);
   byId("coin-next").addEventListener("click", nextCoin);
   limitLiquidity.addEventListener("input", limitMoved);
   limitHolder.addEventListener("input", limitMoved);
   coinPasses = !judgeCoin();
-  coinStage.show(COINS[0].name);
-  coinStage.prepare(COINS[1].name);
 
   /* ------------------------------------------------------------------ *
    * Strategy chart: one made-up curve, three entries, a movable exit

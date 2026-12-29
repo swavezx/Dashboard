@@ -658,9 +658,6 @@
   function makeRow(position) {
     var row = document.createElement("li");
     row.className = "held__row";
-    var disc = document.createElement("canvas");
-    disc.className = "held__coin";
-    disc.setAttribute("aria-hidden", "true");
     var text = document.createElement("div");
     var name = document.createElement("p");
     name.className = "t-headline held__name";
@@ -673,9 +670,8 @@
     sell.className = "btn btn--tinted btn--small";
     sell.setAttribute("aria-label", "Sell " + position.name + " now");
     sell.addEventListener("click", function () { sellNow(position.id); });
-    row.append(disc, text, sell);
+    row.append(text, sell);
     heldList.appendChild(row);
-    window.SlipstreamCoin.still(disc, position.name);
     return { data: position, row: row, gain: gain, sell: sell, selling: false };
   }
 

@@ -100,10 +100,9 @@
   <section class="band" id="decisions" aria-labelledby="decisions-title">
     <div class="wrap">
       <div class="sheet reveal">
-        <div class="split">
+        <div class="split split--middle">
           <div class="coinside">
             <h2 class="t-section" id="decisions-title">Would you buy it?</h2>
-            <div class="coin" id="coin" aria-hidden="true"></div>
             <button class="btn btn--prominent" type="button" id="coin-next">Next Coin</button>
           </div>
           <div class="panel" id="decision-log">
@@ -169,7 +168,7 @@
           <div>
             <h2 class="t-section" id="safety-title">Keep the brakes on.</h2>
             <button class="stop" type="button" id="kill-btn">
-              <span class="stop__ring"><span class="stop__disc"></span></span>
+              <span class="stop__ring"><span class="stop__disc"><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.3 7.7a8 8 0 1 0 11.4 0M12 3v9"/></svg></span></span>
               <span class="t-headline">Stop All Bots</span>
             </button>
           </div>
@@ -274,7 +273,6 @@
 
 <p class="visually-hidden" id="scout-live" aria-live="polite"></p>
 
-<script src="coin.js" defer></script>
 <script src="app.js" defer></script>
 </body>
 </html>

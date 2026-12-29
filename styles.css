@@ -340,10 +340,6 @@ button { font: inherit; color: inherit; }
 
 /* ---------- Coin check ---------- */
 .coinside { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-5); }
-/* Drawn by coin.js. The canvas is 1.24 times as wide as the coin, for its tilt and edge. */
-.coin { position: relative; width: clamp(148px, 16vw, 196px); aspect-ratio: 1; cursor: pointer; }
-.coin canvas { position: absolute; inset: -12%; width: 124%; height: 124%; pointer-events: none; }
-.coin::before { content: ""; position: absolute; left: 4%; right: 4%; bottom: -9%; height: 20%; border-radius: 50%; background: radial-gradient(closest-side, rgba(40, 20, 12, 0.46), transparent); opacity: calc(1 - var(--lift, 0) * 0.55); transform: scale(calc(1 - var(--lift, 0) * 0.22)); }
 
 .gate { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 0 var(--space-3); padding: 9px 0; }
 .gate .range {
@@ -420,7 +416,8 @@ button { font: inherit; color: inherit; }
 .stop { display: inline-flex; flex-direction: column; align-items: center; gap: var(--space-3); margin-top: var(--space-6); padding: 0; border: 0; border-radius: var(--radius-md); background: none; cursor: pointer; }
 .stop__ring { display: grid; place-items: center; width: 112px; height: 112px; border: 5px solid var(--stop); border-radius: 50%; --stop: #d02c20; }
 .stop__disc { display: grid; place-items: center; width: 90px; height: 90px; border-radius: 50%; background: var(--stop); transition: transform 0.35s var(--ease-out), background 0.2s; }
-.stop__disc::before { content: ""; width: 30px; height: 30px; border-radius: 7px; background: #ffffff; }
+/* The on/off sign, on both stop buttons. */
+.off { width: 46px; height: 46px; fill: none; stroke: #ffffff; stroke-width: 2.6; stroke-linecap: round; }
 .stop:hover .stop__disc { background: #b3241a; }
 .stop:active .stop__disc { transform: scale(0.88); transition-duration: 0.08s; }
 

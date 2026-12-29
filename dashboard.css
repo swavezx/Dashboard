@@ -62,9 +62,8 @@
 .held__scroll { margin-top: var(--space-2); }
 /* On wide windows the list scrolls instead of making the graph's row taller. */
 @media (min-width: 900px) { .held__scroll { flex: 1 1 0; min-height: 0; overflow: hidden auto; scrollbar-width: thin; } }
-.held__row { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 0; animation: held-in 0.45s var(--ease-out); }
+.held__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); padding: 10px 0; animation: held-in 0.45s var(--ease-out); }
 .held__row + .held__row { border-top: 1px solid var(--separator); }
-.held__coin { display: block; width: 42px; height: 42px; }
 .held__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .held__gain { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .held__gain.is-up { color: var(--up); }
@@ -145,9 +144,12 @@
 .go { --tone: var(--accent-fill); display: inline-flex; flex-direction: column; align-items: center; gap: var(--space-3); justify-self: center; min-width: 124px; padding: 0; border: 0; border-radius: var(--radius-md); background: none; cursor: pointer; }
 .go__ring { display: grid; place-items: center; width: 112px; height: 112px; border: 5px solid var(--tone); border-radius: 50%; transition: border-color 0.3s; }
 .go__disc { display: grid; place-items: center; width: 90px; height: 90px; border-radius: 50%; background: var(--tone); transition: transform 0.45s var(--ease-pop), background 0.3s; }
-.go__sign { width: 34px; height: 34px; background: #ffffff; clip-path: polygon(16% 0, 100% 50%, 100% 50%, 16% 100%); transition: clip-path 0.35s var(--ease-out); }
+.go__sign, .go .off { grid-area: 1 / 1; transition: transform 0.35s var(--ease-out), opacity 0.2s; }
+.go__sign { width: 34px; height: 34px; background: #ffffff; clip-path: polygon(16% 0, 100% 50%, 16% 100%); }
+.go .off { opacity: 0; transform: scale(0.5) rotate(-90deg); }
 .go.is-on { --tone: #d02c20; }
-.go.is-on .go__sign { clip-path: polygon(6% 6%, 94% 6%, 94% 94%, 6% 94%); }
+.go.is-on .go__sign { opacity: 0; transform: scale(0.5); }
+.go.is-on .off { opacity: 1; transform: none; }
 .go:hover .go__disc { transform: scale(1.04); }
 .go:active .go__disc { transform: scale(0.88); transition-duration: 0.08s; }
 
