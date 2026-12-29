@@ -42,8 +42,12 @@
   --tag: #1d1512;                      /* percent tag and chart readout */
   --tag-label: #ffffff;
 
-  --fig-body: #1d3575;
-  --fig-limb: #162a60;
+  --fig-body: #1f3a80;
+  --fig-lit: #3a60b8;
+  --fig-glint: #7da0ea;
+  --fig-shade: #152a62;
+  --fig-limb: #1a3170;
+  --fig-deep: #0f1f4c;
   --fig-eye: #e8f2ff;
 
   --radius-sm: 12px;
@@ -111,7 +115,11 @@
   --tag-label: #1d1512;
 
   --fig-body: #3055b5;
-  --fig-limb: #26479c;
+  --fig-lit: #5580e2;
+  --fig-glint: #a3c0ff;
+  --fig-shade: #223f8f;
+  --fig-limb: #294ba3;
+  --fig-deep: #1b3375;
 }
 
 /* ---------- Base ---------- */
@@ -463,6 +471,11 @@ button { font: inherit; color: inherit; }
 .fig * { transform-box: view-box; animation-timing-function: step-end; }
 .fig__body { fill: var(--fig-body); }
 .fig__arm, .fig__foot { fill: var(--fig-limb); }
+/* Light from the upper left: lit edge, one bright pixel, shadow right and below. */
+.fig__lit { fill: var(--fig-lit); }
+.fig__glint { fill: var(--fig-glint); }
+.fig__shade { fill: var(--fig-shade); }
+.fig__deep { fill: var(--fig-deep); }
 .fig__gaze { fill: var(--fig-eye); transform: translate(round(clamp(-4px, var(--gx, 0) * 5px, 4px), 4px), round(clamp(-4px, var(--gy, 0) * 4px, 4px), 4px)); }
 .fig__gaze--mouth { transform: translateX(round(clamp(-4px, var(--gx, 0) * 5px, 4px), 4px)); }
 .fig__eyes { transform-origin: 24px 24px; animation: fig-blink 4.6s step-end infinite; }

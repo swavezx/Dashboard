@@ -148,7 +148,9 @@ frames (`step-end`) and in whole pixels (4 units of the drawing), never rotated:
 | `is-down` | head sinks to the ground, then pops back up |
 | `is-held` | stretches, arms up, feet kick |
 
-`--flip` tells him which way he is heading. His colours are the three `--fig-*` tokens.
+`--flip` tells him which way he is heading. His colours are the
+`--fig-*` tokens: body, limbs, eyes and four steps of light and shadow, lit from the
+upper left.
 Keep his width a multiple of 12px so that the pixels stay sharp. The drawing is inlined
 three times (twice in `index.html`, once in `dashboard.html`): change all three together.
 
