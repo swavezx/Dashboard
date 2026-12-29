@@ -167,7 +167,8 @@ three times (twice in `index.html`, once in `dashboard.html`): change all three 
 - **Reactions:** `react(text, mood)` is the one entry point for controls.
 - **Carrying:** drag him anywhere; he walks back.
 - **Tour:** four stops in `TOUR`, each a small task. Doing it moves on, as does
-  Next. Escape or the close button ends it.
+  Next. Escape or the close button ends it. The first stop always starts with BONGO at
+  the default limits, and "Next Coin" is locked until that stop is over.
 - **Tips:** one per section in `TIPS`, offered once. Closing a bubble mutes tips
   and remarks (`slipstream.scout.muted` in `localStorage`); pressing Scout
   brings them back.

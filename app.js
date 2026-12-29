@@ -147,6 +147,20 @@
     }, 350);
   }
 
+  /* The tour's first task needs a coin that only the lower slider holds back:
+   * BONGO at the limits the page started with. */
+  function resetCoin() {
+    clearTimeout(coinTimer);
+    coinIndex = 0;
+    byId("coin-name").textContent = COINS[0].name;
+    [limitLiquidity, limitHolder].forEach(function (input) {
+      input.value = input.defaultValue;
+      paintRange(input);
+    });
+    coinPasses = !judgeCoin();
+    coinPanel.classList.remove("is-checking");
+  }
+
   byId("coin-next").addEventListener("click", nextCoin);
   limitLiquidity.addEventListener("input", limitMoved);
   limitHolder.addEventListener("input", limitMoved);
@@ -464,6 +478,8 @@
     clearTimeout(tourTimer);
     tourTimer = 0;
     step = index;
+    if (index === 0) resetCoin();
+    byId("coin-next").disabled = index === 0;
     target = document.querySelector(TOUR[index].focus || TOUR[index].target);
     var last = index === TOUR.length - 1;
     showBubble(TOUR[index].line, [{ label: last ? "Done" : "Next", quiet: true, action: tourNext }], (index + 1) + " of " + TOUR.length);
@@ -498,6 +514,7 @@
     tourTimer = 0;
     step = -1;
     target = null;
+    byId("coin-next").disabled = false;
     spot.classList.remove("is-on");
     TOUR.forEach(function (_, i) { tipped[Object.keys(TIPS)[i]] = true; });
     updatePresence();

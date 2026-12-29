@@ -15,7 +15,6 @@
 .wallet { display: flex; align-items: center; gap: var(--space-3); }
 .wallet__id { font-size: 0.9375rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .wallet .btn { min-height: 44px; }
-.btn:disabled { opacity: 0.6; cursor: default; transform: none; }
 .note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-5); padding: var(--space-4) var(--space-5); border-radius: var(--radius-md); background: var(--sheet); animation: note-in 0.5s var(--ease-out); }
 .note__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .note__actions:empty { display: none; }

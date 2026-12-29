@@ -279,6 +279,7 @@ button { font: inherit; color: inherit; }
 }
 .btn:hover { transform: translateY(-2px); }
 .btn:active { transform: scale(0.97); transition-duration: 0.1s; }
+.btn:disabled { opacity: 0.6; cursor: default; transform: none; }
 .btn--prominent { background: var(--accent-fill); color: #ffffff; }
 .btn--prominent:hover { background: var(--accent-fill-hover); }
 .btn--glass { background: var(--glass); color: var(--label); }
