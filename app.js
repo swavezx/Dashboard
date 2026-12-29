@@ -137,6 +137,8 @@
   }
 
   function limitMoved() {
+    /* The next coin is on its way in and will be judged by the new limits. */
+    if (coinPanel.classList.contains("is-checking")) return;
     var failed = judgeCoin();
     if (coinPasses === !failed) return;
     coinPasses = !failed;
